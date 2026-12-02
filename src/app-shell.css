@@ -119,3 +119,33 @@ body.has-app-sidebar:not(.app-sidebar-collapsed) .app-sidebar-desktop-backdrop{o
   .app-sidebar__brand,.app-sidebar__link{transition:gap 300ms var(--app-sidebar-ease),justify-content 300ms var(--app-sidebar-ease)}
   body.app-sidebar-collapsed .app-sidebar__brand,body.app-sidebar-collapsed .app-sidebar__link{gap:0}
 }
+
+
+/* M3 semantic roles for the React admin dashboard. */
+:root{color-scheme:dark;--md-primary:#ADC6FF;--md-on-primary:#002F67;--md-primary-container:#17477F;--md-on-primary-container:#D9E2FF;--md-secondary-container:#3E475B;--md-on-secondary-container:#DAE2F9;--md-tertiary-container:#573E5B;--md-on-tertiary-container:#FAD7F6;--md-background:#111318;--md-on-background:#E2E2E9;--md-surface:#1D1F25;--md-surface-low:#191B20;--md-surface-high:#272A30;--md-outline:#44474F;--md-on-surface-variant:#C4C6D0}
+:root[data-theme="light"]{color-scheme:light;--md-primary:#315DA8;--md-on-primary:#FFFFFF;--md-primary-container:#D9E2FF;--md-on-primary-container:#001A41;--md-secondary-container:#DAE2F9;--md-on-secondary-container:#131C2B;--md-tertiary-container:#FAD8F5;--md-on-tertiary-container:#29132F;--md-background:#F9F9FF;--md-on-background:#191B20;--md-surface:#EDEEF5;--md-surface-low:#F3F3FA;--md-surface-high:#E7E8EF;--md-outline:#C4C6D0;--md-on-surface-variant:#44474F}
+body,.admin-app,.admin-main{background:var(--md-background)!important;color:var(--md-on-background);font-family:Roboto,Arial,sans-serif}
+.app-sidebar{background:var(--md-surface-low);border-color:var(--md-outline);color:var(--md-on-background)}
+.app-sidebar__brand,.app-sidebar__link{color:var(--md-on-background)}
+.app-sidebar__mark,.admin-avatar,.admin-quick-icon{border:0;border-radius:12px;background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.app-sidebar__link{min-height:44px;border-radius:22px;font:500 14px/1.2 Roboto,Arial,sans-serif}
+.app-sidebar__link:hover{background:var(--md-surface-high)}.app-sidebar__link[aria-current=page]{background:var(--md-secondary-container);color:var(--md-on-secondary-container)}
+.admin-topbar{background:var(--md-background);border-color:var(--md-outline)}
+.admin-breadcrumb,.admin-live,.admin-welcome p,.admin-panel-head p,.admin-stat-head,.admin-stat-foot,.admin-chart-y,.admin-chart-column,.admin-chart-legend,.admin-progress-list div,.admin-quick-copy small,.admin-status-row small,.admin-footer{color:var(--md-on-surface-variant)}
+.admin-breadcrumb span,.admin-kicker,.admin-stat-tag,.admin-panel-head>svg,.admin-chart-legend i,.admin-quick-row>svg,.admin-status-icon,.admin-footer a{color:var(--md-primary)}
+.admin-topbar h1,.admin-welcome h2,.admin-panel-head h3,.admin-quick-copy b,.admin-status-row b,.admin-stat-value,.admin-ring strong{color:var(--md-on-background);font-family:Roboto,Arial,sans-serif}
+.admin-welcome h2{font-size:clamp(32px,4vw,48px);font-weight:700;line-height:1.1;letter-spacing:-.03em}.admin-welcome h2 em{color:var(--md-primary);font-style:normal}
+.admin-stat,.admin-panel,.admin-info-panel{background:var(--md-surface);border:1px solid var(--md-outline);border-radius:16px;box-shadow:none}
+.admin-stat{padding:20px}.admin-stat-value{font-size:32px;font-weight:700}.admin-panel{padding:22px}
+.admin-button{min-height:40px;padding:10px 20px;border-radius:20px;background:var(--md-primary);color:var(--md-on-primary);font:600 14px/1.2 Roboto,Arial,sans-serif;box-shadow:none}
+.admin-button:hover{background:var(--md-primary-container);color:var(--md-on-primary-container)}
+.admin-bar{background:var(--md-primary);box-shadow:none}.admin-ring{background:conic-gradient(var(--md-primary) 0 76%,var(--md-outline) 76% 100%)}
+.admin-ring:before{background:var(--md-surface)}.admin-ring span{color:var(--md-on-surface-variant)}
+.admin-progress-list div,.admin-quick-row,.admin-status-row,.admin-footer{border-color:var(--md-outline)}
+.admin-note{background:var(--md-tertiary-container);border-color:var(--md-tertiary-container);border-radius:12px}
+.admin-note b,.admin-note p{color:var(--md-on-tertiary-container)}
+.admin-status-pill{border-color:#3C8B6555;color:#3C8B65;border-radius:999px}
+.admin-info-panel{color:var(--md-on-background)}.admin-info-panel p{color:var(--md-on-surface-variant)}.admin-info-panel a{color:var(--md-primary)}
+button,input,select,textarea{font-family:Roboto,Arial,sans-serif;accent-color:var(--md-primary)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--md-primary);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
