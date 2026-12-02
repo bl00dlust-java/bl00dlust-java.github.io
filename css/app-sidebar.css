@@ -99,14 +99,3 @@ body.has-app-sidebar:not(.app-sidebar-collapsed) .app-sidebar-desktop-backdrop{o
   .app-sidebar__brand,.app-sidebar__link{transition:gap 300ms var(--app-sidebar-ease),justify-content 300ms var(--app-sidebar-ease)}
   body.app-sidebar-collapsed .app-sidebar__brand,body.app-sidebar-collapsed .app-sidebar__link{gap:0}
 }
-
-
-/* Material Design 3 semantic navigation roles. */
-.app-sidebar{background:var(--md-sys-color-surface-container-low,var(--canvas-deep));border-right-color:var(--md-sys-color-outline-variant,var(--line));color:var(--md-sys-color-on-surface,var(--text))}
-.app-sidebar__brand{color:var(--md-sys-color-on-surface,var(--heading))}
-.app-sidebar__mark{border:0;border-radius:12px;background:var(--md-sys-color-primary-container);color:var(--md-sys-color-on-primary-container)}
-.app-sidebar__label{color:var(--md-sys-color-on-surface-variant,var(--body))}
-.app-sidebar__link{border-radius:20px;color:var(--md-sys-color-on-surface-variant,var(--body));font:500 14px/1.2 Roboto,Arial,sans-serif}
-.app-sidebar__link:hover{background:var(--md-sys-color-surface-container-high);border-color:transparent;color:var(--md-sys-color-on-surface)}
-.app-sidebar__link[aria-current="page"]{background:var(--md-sys-color-secondary-container);border-color:transparent;color:var(--md-sys-color-on-secondary-container)}
-.app-sidebar__collapse,.app-sidebar__mobile-close,.app-sidebar-mobile-trigger{border-color:var(--md-sys-color-outline-variant);border-radius:12px;background:var(--md-sys-color-surface-container);color:var(--md-sys-color-on-surface)}
