@@ -3,6 +3,7 @@
   Source: user-provided DESIGN.7z (palette, type scale, spacing, surfaces and motion).
   Brand-specific imagery and product UI are replaced with course content and learning flows.
 */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Roboto+Mono:wght@400;500&display=swap');
 :root {
   color-scheme: dark;
   --color-iris-gleam: #847dff;
