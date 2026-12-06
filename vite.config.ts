@@ -2,10 +2,13 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import { fileURLToPath, URL } from "node:url";
 
+// pages.yml собирает бету с VITE_BASE_PATH=./ — раньше этот параметр игнорировался.
+const base = process.env.VITE_BASE_PATH || "/";
+
 export default defineConfig({
   plugins: [react()],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-  base: "/",
+  base,
   build: {
     outDir: "dist",
     emptyOutDir: true,
