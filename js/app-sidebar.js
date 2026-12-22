@@ -1,91 +1,164 @@
-(()=> {
-  if (document.querySelector(".app-sidebar")) return;
+(() => {
   const admin = location.pathname.includes("/admin/");
-  const root = admin ? "../" : "./";
-  const groups = [
-    { label: "ПЛАТФОРМА", links: [["⌂","Главная",root+"index.html"],["▤","Обучение",root+"classic.html#/course"],["◈","Практика",root+"hub.html#practice"],["▧","База знаний",root+"hub.html#knowledge"]] },
-    { label: "ИНСТРУМЕНТЫ", links: [["⌘","Полезные инструменты",root+"hub.html#tools"],["?","Центр помощи",root+"hub.html#help"],["↗","Сообщить об ошибке",root+"bug-report.html"]] }
+  const base = admin ? "../" : "";
+  const course = base + "index.html#/";
+  const hub = base + "hub.html#";
+  const $ = (s) => document.querySelector(s);
+  const items = [
+    ["home", "Главная", course],
+    ["school", "Обучение", course + "course"],
+    ["experiment", "Практика", hub + "practice"],
+    ["monitoring", "Прогресс", course + "results"],
+    ["library_books", "База знаний", hub + "knowledge"],
+    ["construction", "Инструменты", hub + "tools"],
+    ["help", "Помощь", hub + "help"],
+    ["workspace_premium", "Сертификат", course + "certificate"],
+    ["info", "О проекте", course + "project"],
+    ["bug_report", "Сообщить об ошибке", base + "bug-report.html"],
   ];
-  if (admin) groups.push({ label:"УПРАВЛЕНИЕ", links:[["▦","Обзор админки","dashboard.html"],["Aa","Шрифты и оформление","fonts.html"],["✎","Материалы","content.html"],["◎","Тренажёры","simulators.html"]] });
-  const nav = document.createElement("aside");
-  nav.className = "app-sidebar";
-  nav.setAttribute("aria-label","Основная навигация");
-  nav.innerHTML =
-    '<div class="app-sidebar__brand-row"><a class="app-sidebar__brand" href="'+root+'index.html"><span class="app-sidebar__mark">K</span><span>КИБЕРГИГИЕНА</span></a><button class="app-sidebar__mobile-close" type="button" aria-label="Закрыть меню">×</button></div>' +
-    groups.map(group => '<section class="app-sidebar__group"><div class="app-sidebar__label">'+group.label+'</div>'+group.links.map(([icon,label,url])=>'<a class="app-sidebar__link" href="'+url+'"><span class="app-sidebar__icon">'+icon+'</span><span>'+label+'</span></a>').join("")+'</section>').join("") +
-    '<div class="app-sidebar__bottom"><button class="app-sidebar__collapse" type="button" aria-label="Свернуть меню" title="Свернуть меню">‹</button></div>';
-  // Reuse the original header menu button instead of creating a duplicate.
-  const trigger = document.querySelector(".menu-toggle") || document.createElement("button");
-  trigger.className = "app-sidebar-mobile-trigger";
-  trigger.type = "button";
-  trigger.removeAttribute("data-action");
-  trigger.removeAttribute("aria-controls");
-  trigger.setAttribute("aria-label","Открыть меню");
-  trigger.setAttribute("aria-expanded","false");
-  trigger.textContent = "☰";
-  const backdrop = document.createElement("button");
-  backdrop.className = "app-sidebar-backdrop";
-  backdrop.type = "button";
-  backdrop.setAttribute("aria-label","Закрыть меню");
-  nav.id = "app-sidebar-navigation";
-  trigger.setAttribute("aria-controls", nav.id);
-  const focusableItems = () => Array.from(nav.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')).filter(item => item.getClientRects().length > 0);
-  const close = (restoreFocus = true) => {
-    document.body.classList.remove("app-sidebar-open");
-    trigger.textContent = "☰";
-    trigger.setAttribute("aria-label","Открыть меню");
-    trigger.setAttribute("aria-expanded","false");
-    if (restoreFocus && trigger.isConnected) trigger.focus();
+  const editors = [
+    ["dashboard", "Обзор", "dashboard.html"],
+    ["text_fields", "Шрифты", "fonts.html"],
+    ["edit", "Материалы", "content.html"],
+    ["quiz", "Тренажёры", "simulators.html"],
+  ];
+  const link = ([i, t, h]) =>
+    `<a class="navlink" aria-label="${t}" href="${h}" title="${t}">${icon(i)}<span>${t}</span></a>`;
+  const brand = `<a class="wordmark" href="${course}" aria-label="Кибергигиена">${icon("verified_user")}<span>Кибергигиена</span></a>`;
+  const button = (name, label, id) =>
+    `<button class="round" data-ui="${id}" aria-label="${label}" title="${label}">${icon(name)}</button>`;
+  const settings = button("palette", "Настроить оформление", "prefs");
+  const nav = `${admin ? editors.map(link).join("") + "<hr>" : ""}${items.slice(0, 4).map(link).join("")}<hr>${items.slice(4).map(link).join("")}`;
+  const root = document.body;
+  root.classList.toggle("compact", !!UI.read("cyber-compact", false));
+  root.insertAdjacentHTML(
+    "afterbegin",
+    `<a class="skip" href="#main">К содержанию</a>
+<aside id="rail"><div class="row">${button("menu", "Изменить ширину меню", "collapse")}${brand}</div><nav aria-label="Разделы">${nav}</nav><button class="navlink" data-ui="prefs" title="Оформление" aria-label="Оформление">${icon("palette")}<span>Оформление</span></button></aside>
+<header class="topbar">${brand}<span class="crumb">${admin ? "Управление" : "Учебная платформа"}</span><div class="row">${location.pathname.includes("/beta/") ? '<a class="beta" href="/">На основной сайт</a>' : ""}${settings}${button("contrast", "Сменить тему", "mode")}</div></header>
+<nav id="dock" aria-label="Быстрый доступ">${(admin ? editors : items.slice(0, 4)).map(link).join("")}<button data-ui="more" class="navlink">${icon("more_horiz")}<span>Ещё</span></button></nav>
+<dialog id="more"><div class="row">${brand}${button("close", "Закрыть", "close")}</div>${nav}</dialog>
+<dialog id="prefs"><div class="row"><h2>Оформление</h2>${button("close", "Закрыть", "close")}</div><h3>Тема</h3><div class="group">${["system", "light", "dark"].map((v, i) => `<button data-mode="${v}">${icon(["computer", "light_mode", "dark_mode"][i])}${["Система", "Светлая", "Тёмная"][i]}</button>`).join("")}</div><h3>Цвет интерфейса</h3><div class="swatches">${["6750A4", "3264D8", "006C51", "006A6A", "984061", "995C00"].map((c, i) => `<button style="--seed:#${c}" data-color-id="${i}" aria-label="${["Лаванда", "Синий", "Изумруд", "Бирюза", "Розовый", "Оранжевый"][i]}">${icon("check")}</button>`).join("")}</div><p role="status">Изменения видны сразу.</p><button class="button" data-ui="close">Готово</button></dialog>`,
+  );
+  const main = $("main") || $("#admin-root");
+  main.tabIndex = -1;
+  if (!main.id) main.id = "main";
+  $(".skip").href = "#" + main.id;
+  if (location.pathname.includes("/beta/"))
+    $("#more").insertAdjacentHTML(
+      "beforeend",
+      link(["open_in_new", "На основной сайт", "/"]),
+    );
+  $(".skip").onclick = (e) => {
+    e.preventDefault();
+    main.focus();
+    main.scrollIntoView();
   };
-  const open = () => {
-    document.body.classList.add("app-sidebar-open");
-    trigger.textContent = "×";
-    trigger.setAttribute("aria-label","Закрыть меню");
-    trigger.setAttribute("aria-expanded","true");
-    const firstLink = nav.querySelector("a[href]");
-    if (firstLink) firstLink.focus();
-  };
-  trigger.addEventListener("click",()=>document.body.classList.contains("app-sidebar-open") ? close(false) : open());
-  backdrop.addEventListener("click",() => close(true));
-  nav.querySelector(".app-sidebar__mobile-close").addEventListener("click",() => close(true));
-  nav.querySelectorAll("a").forEach(link=>link.addEventListener("click",() => close(false)));
-  document.addEventListener("keydown", event => {
-    if (!document.body.classList.contains("app-sidebar-open")) return;
-    if (event.key === "Escape") {
-      event.preventDefault();
-      close(true);
-      return;
+  root.insertAdjacentHTML(
+    "beforeend",
+    `<footer>${brand}<a href="${course}about">О курсе</a><a href="${course}faq">Вопросы</a><a href="${course}privacy">Конфиденциальность</a><a href="${base}bug-report.html">Обратная связь</a></footer>`,
+  );
+  function sync() {
+    const path = location.pathname.split("/").pop();
+    const key =
+      path === "hub.html"
+        ? hub + (location.hash.slice(1) || "practice")
+        : admin || path === "bug-report.html"
+          ? path
+          : course +
+            location.hash
+              .slice(2)
+              .split("?")[0]
+              .replace(/^(module|review|quiz)$/, "course");
+    document.querySelectorAll("a.navlink").forEach((a) => {
+      if (a.getAttribute("href") === key)
+        a.setAttribute("aria-current", "page");
+      else a.removeAttribute("aria-current");
+    });
+    const crumb = $("#rail [aria-current]");
+    const dock = $("#dock button");
+    if (!admin && !$("#dock a[aria-current]"))
+      dock.setAttribute("aria-current", "page");
+    else dock.removeAttribute("aria-current");
+
+    $(".crumb").textContent = crumb?.title || "Кибергигиена";
+    $("[data-ui=collapse]").setAttribute(
+      "aria-expanded",
+      String(!root.classList.contains("compact")),
+    );
+  }
+  sync();
+  window.addEventListener("hashchange", sync);
+  function reflect() {
+    document
+      .querySelectorAll("[data-mode]")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(b.dataset.mode === UI.theme)),
+      );
+    document
+      .querySelectorAll("[data-color-id]")
+      .forEach((b) =>
+        b.setAttribute("aria-pressed", String(+b.dataset.colorId === UI.color)),
+      );
+  }
+  document.addEventListener("click", (e) => {
+    const el = e.target.closest("button,a,dialog");
+    if (!el) return;
+    const { ui, mode, colorId } = el.dataset;
+    if (ui === "collapse") {
+      if (matchMedia("(max-width:1199px)").matches) $("#more").showModal();
+      else {
+        UI.write("cyber-compact", root.classList.toggle("compact"));
+        sync();
+      }
     }
-    if (event.key !== "Tab") return;
-    const items = focusableItems();
-    if (!items.length) {
-      event.preventDefault();
-      return;
+    if (ui === "more" || ui === "prefs") {
+      reflect();
+      $("#" + ui).showModal();
     }
-    const first = items[0];
-    const last = items[items.length - 1];
-    if (event.shiftKey && (document.activeElement === first || !nav.contains(document.activeElement))) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && (document.activeElement === last || !nav.contains(document.activeElement))) {
-      event.preventDefault();
-      first.focus();
+    if (ui === "close" || el.matches("dialog a")) el.closest("dialog").close();
+    if (el.matches("dialog") && e.target === el) {
+      const r = el.getBoundingClientRect();
+      if (
+        e.clientX < r.left ||
+        e.clientX > r.right ||
+        e.clientY < r.top ||
+        e.clientY > r.bottom
+      )
+        el.close();
+    }
+    if (mode || colorId != null || ui === "mode") {
+      const ok = UI.set(
+        ui === "mode"
+          ? document.documentElement.dataset.theme === "dark"
+            ? "light"
+            : "dark"
+          : mode || UI.theme,
+        colorId == null ? UI.color : +colorId,
+      );
+      reflect();
+      $("#prefs p").textContent = ok
+        ? "Сохранено на этом устройстве."
+        : "Сохранение недоступно.";
     }
   });
-  const collapseButton = nav.querySelector(".app-sidebar__collapse");
-  const syncCollapseButton = () => {
-    const collapsed = document.body.classList.contains("app-sidebar-collapsed");
-    collapseButton.textContent = collapsed ? "›" : "‹";
-    collapseButton.setAttribute("aria-label", collapsed ? "Раскрыть меню" : "Свернуть меню");
-    collapseButton.title = collapsed ? "Раскрыть меню" : "Свернуть меню";
-  };
-  collapseButton.addEventListener("click",()=>{
-    document.body.classList.toggle("app-sidebar-collapsed");
-    syncCollapseButton();
-    try { localStorage.setItem("cyber-sidebar-collapsed",document.body.classList.contains("app-sidebar-collapsed") ? "1" : "0"); } catch {}
+  document.addEventListener("pointerdown", (e) => {
+    const b = e.target.closest("button:not(:disabled),.button,.navlink");
+    if (!b || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+    const r = b.getBoundingClientRect(),
+      wave = document.createElement("span");
+    wave.className = "wave";
+    wave.style.left = e.clientX - r.left + "px";
+    wave.style.top = e.clientY - r.top + "px";
+    b.append(wave);
+    wave
+      .animate(
+        [
+          { transform: "scale(0)", opacity: 0.2 },
+          { transform: "scale(1)", opacity: 0 },
+        ],
+        { duration: 460 },
+      )
+      .finished.then(() => wave.remove());
   });
-  document.body.classList.add("has-app-sidebar");
-  document.body.prepend(nav,trigger,backdrop);
-  try { if(localStorage.getItem("cyber-sidebar-collapsed")==="1") document.body.classList.add("app-sidebar-collapsed"); } catch {}
-  syncCollapseButton();
 })();

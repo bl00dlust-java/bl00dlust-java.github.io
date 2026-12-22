@@ -7,11 +7,11 @@
       "DOM",
       "DOM.Iterable"
     ],
-    "outFile": "js/app.js",
     "noEmitOnError": true,
     "removeComments": true,
     "strict": false,
-    "types": []
+    "types": [],
+    "noEmit": true
   },
   "files": [
     "src/app.ts"
