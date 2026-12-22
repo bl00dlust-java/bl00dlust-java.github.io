@@ -76,7 +76,9 @@ function renderCustomSimulators(){
  });
 }
 function render(){
-const page=section();const routes={practice,knowledge,tools,help,news,educators};const fn=routes[page]||practice;
+const routes={practice,knowledge,tools,help,news,educators};
+const page=Object.hasOwn(routes,section())?section():'practice';
+const fn=routes[page];
 root.innerHTML=fn();
 document.querySelectorAll('.hub-tabs a').forEach(a=>{if(a.getAttribute('href')==='#'+(routes[page]?page:'practice'))a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
 if(page==='practice')renderCustomSimulators();
@@ -147,6 +149,15 @@ if(e.target.id==='knowledge-search')renderSearch(e.target.value);
 if(e.target.id==='password-length')document.getElementById('password-length-value').textContent=e.target.value;
 });
 document.addEventListener('change',e=>{if(e.target.matches('[data-check]'))updateChecklist();});
-window.addEventListener('hashchange',render);
-Promise.all([loadHubContent(),loadCustomSimulators()]).then(render);
+function showSection(){
+  if(location.hash==='#hub-main') return;
+  render();
+  if(location.hash){
+    root.tabIndex=-1;
+    root.focus({preventScroll:true});
+    root.scrollIntoView({block:'start'});
+  }
+}
+window.addEventListener('hashchange',showSection);
+Promise.all([loadHubContent(),loadCustomSimulators()]).then(showSection);
 })();

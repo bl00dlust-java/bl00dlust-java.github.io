@@ -4,6 +4,7 @@ let initialized = false;
 try { initialized = sessionStorage.getItem('cyberhygiene-session-initialized') === '1'; } catch (_) {}
 if (initialized) return;
 try { sessionStorage.setItem('cyberhygiene-session-initialized','1'); } catch (_) {}
+if (location.hash) return;
 try {
   const raw = localStorage.getItem('cyberhygiene-course-v2');
   const state = raw ? JSON.parse(raw) : null;
