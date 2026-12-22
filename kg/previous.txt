@@ -1,0 +1,30 @@
+What is cyber hygiene?|Installing antivirus once|Regular habits to protect data and devices|Giving up the internet|Protection relies on habits, beyond any single app.
+Why protect your email?|It can reset other accounts|It contains no personal data|It cannot be compromised|Email is often a recovery channel.
+An urgent message asks for a code. What now?|Send it immediately|Forward it to a friend|Stop and check independently|Keep codes private.
+Which order is safest?|Pause, verify, act|Click, read, act|Reply, then think|Pausing helps prevent hasty actions.
+What else needs protection?|Bank details alone|Passwords alone|Photos, messages, files and accounts|Privacy matters even without a payment.
+Why avoid sharing passwords across sites?|Websites block all reuse|A leak can affect other accounts|Long passwords cannot be saved|One exposed password can affect every account that shares it.
+Which approach is preferable?|A long unique password for each service|A single long password everywhere|A nickname and birth date|Choose a different, long password for each service.
+What is a password manager for?|Publishing passwords|Storing and generating unique passwords|Disabling sign-in checks|A manager helps keep different credentials for each service.
+What does MFA add?|An independent sign-in check|A public copy of your password|A second username|An additional factor may stop a login even if the password leaked.
+What should you do with a confirmation code?|Share it with support|Forward it to a friend|Enter it only in the official process you started|Do not relay codes to others.
+Which sign is most suspicious?|A greeting|Pressure to enter your password through a link|A signature|Unexpected urgency and requests for sign-in details are warning signs.
+How should you verify a lockout notice?|Follow its link|Reply with your password|Open the official site or app independently|Choose your own route to the service.
+What about an unexpected attachment?|Keep it closed until you verify the sender and context|Open it to find out|Forward it|Check with the sender through a known channel.
+Can a well-written message be phishing?|No, errors are required|Yes, fluent text can be deceptive|Only on weekends|Writing quality cannot establish identity.
+What must stay private in support chat?|A general error description|Passwords and one-time codes|The app name|Codes can authorize access.
+What forms a digital footprint?|Only your username|Posts, comments, profile and app permissions|Only deleted files|Small details combine into a revealing picture.
+A flashlight requests contacts. What now?|Accept by default|Deny and review the app|Post the contact list|Match permissions to the task.
+A document appears in a photo. What now?|Post and delete it|Add a caption|Edit the image and check it again|Inspect the whole frame before sharing.
+Why can a deleted post persist?|Others may keep copies and screenshots|Deletion always removes all copies|Only the author can save it|Think about copies before posting.
+How should you handle location?|Always grant access|Check the need and limit access|Share it publicly|Choose the narrowest useful permission.
+Why apply updates?|They fix flaws and bugs|They remove the need for backups|They prevent all mistakes|Security fixes reduce known risks.
+Where should you install apps from?|An unfamiliar link|The official store or developer|A chat attachment|Check the publisher as well.
+An app asks for irrelevant access. What now?|Grant everything|Deny it and check the app|Share your password|Unneeded permissions expose extra data.
+How should you use public Wi-Fi?|Choose by signal|Verify the name and disable auto-join|Ignore browser warnings|Network names can be imitated.
+What does HTTPS tell you?|The site is always honest|The connection is encrypted but the site still needs checking|All downloads are safe|Encryption cannot certify a seller.
+How should you check a new sign-in alert?|Reply with a code|Open the official service independently|Ignore every alert|Check the account in a familiar app.
+What follows a confirmed unfamiliar login?|Wait a week|Change your password in the service and close unknown sessions|Announce your password|A session may remain active until you sign it out.
+Why protect linked email?|It can recover other accounts|It never contains sensitive data|It blocks all spam|Secure the recovery channel first.
+A stranger offers paid recovery and asks for a code. What now?|Pay immediately|Forward the code|Keep it private and contact official support|Use the service’s own recovery process.
+Who can help with a school account?|An anonymous group|School IT or official support|Any online stranger|Use a verified school contact.

@@ -4,14 +4,14 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "npm run typecheck && vite build && node scripts/copy-legacy.mjs && npm run validate:content && node scripts/validate-build.mjs",
-    "preview": "vite preview",
-    "typecheck": "tsc -p tsconfig.app.json",
+    "dev": "node kg/seed.mjs && vite --config kg/vite.ts",
+    "build": "node kg/seed.mjs && npm run typecheck && vite build --config kg/vite.ts && node kg/package.mjs && node tests/verify.mjs",
+    "preview": "vite preview --config kg/vite.ts",
+    "typecheck": "tsc -p kg/tsconfig.json",
     "typecheck:legacy": "tsc --noEmit -p tsconfig.json",
-    "validate:content": "node scripts/validate-content.mjs",
-    "validate:build": "node scripts/validate-build.mjs",
-    "test:ui": "node scripts/ui-check.mjs"
+    "validate:content": "node kg/seed.mjs",
+    "validate:build": "node tests/verify.mjs",
+    "test:ui": "node tests/course.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.4.1",
@@ -19,10 +19,13 @@
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "lucide-react": "^0.468.0",
+    "pdf-lib": "1.17.1",
+    "pngjs": "7.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "tailwind-merge": "^2.6.0",
-    "tailwindcss-animate": "^1.0.7"
+    "tailwindcss-animate": "^1.0.7",
+    "zod": "3.25.76"
   },
   "devDependencies": {
     "@types/node": "^22.13.4",

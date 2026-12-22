@@ -1,0 +1,12 @@
+basics|verified_user|Основы~Basics|Различай риск и обычное уведомление до того, как нажмёшь на ссылку.~Tell a risk from an ordinary notification before clicking.|Три уведомления~Three notifications|p
+passwords|key|Пароли и вход~Passwords and sign-in|Защити учебный аккаунт длинной фразой и второй проверкой.~Secure a practice account with a long phrase and a second check.|Защити аккаунт~Secure your account|a
+phishing|mail|Фишинг~Phishing|Найди два признака подделки и проверь письмо отдельно.~Spot two red flags and check the message independently.|Письмо от школы~School email|p
+privacy|visibility|Приватность~Privacy|Убери из публикации то, что может выдать твой адрес и распорядок дня.~Remove clues about your home and routine from a post.|Подготовь публикацию~Prepare a post|s
+devices|computer|Устройства и сети~Devices and networks|Настрой обновления и верни файл из резервной копии.~Configure updates and restore a file from backup.|Верни проект~Restore the project|p
+recovery|lock|Восстановление~Account recovery|Верни доступ к профилю и заверши чужие сеансы.~Regain access and close unfamiliar sessions.|Верни аккаунт~Recover your account|a
+calls|support_agent|Звонки мошенников~Scam calls|Сними давление и сам выбери, кому перезвонить.~Resist pressure and choose who to call back.|Звонок из банка~A call from the bank|b
+money|assignment|Деньги и покупки~Money and shopping|Проверь платёж и найди помощь при спорной операции.~Check a payment and find help with a dispute.|Чужая покупка~An unfamiliar purchase|b
+social|group|Социальные сети~Social networks|Проверь, кто скрывается за знакомым фото.~Find out who is behind a familiar photo.|Второй профиль друга~A second profile|a
+children|favorite|Дети и интернет~Children online|Выйди из опасного разговора и обратись за поддержкой.~Leave an unsafe conversation and get support.|Конфликт в чате~Conflict in a chat|c
+ai|science|ИИ и дипфейки~AI and deepfakes|Проверь срочную просьбу, даже если голос кажется знакомым.~Verify an urgent request even if the voice sounds familiar.|Срочное голосовое~Urgent voice note|d
+mobile|devices|Смартфон и Wi-Fi~Phones and Wi-Fi|Ограничь доступ приложений и подготовь телефон к потере.~Limit app access and plan for a lost phone.|Телефон в поездке~A phone on a trip|w

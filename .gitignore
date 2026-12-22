@@ -24,3 +24,5 @@ pnpm-debug.log*
 Thumbs.db
 .vscode/
 .idea/
+/kg/generated.json
+/kg/glyphs.ts

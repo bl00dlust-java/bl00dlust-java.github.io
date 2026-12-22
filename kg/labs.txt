@@ -1,0 +1,15 @@
+Unexpected alert|A warning threatens to delete your account in ten minutes. What next?|Use the link|Open the official service independently|Ask the sender for more time|Urgency creates pressure. Check in the app.
+Verification code|A friend asks you to forward a code sent by mistake.|Send it|Post it in the group|Keep it private and check account activity|Codes can authorize access.
+Choosing a password|Which practice approach is better?|A public date|A reused phrase|A long unique phrase stored in a manager|Use a unique password for each service.
+Reused password|A service reports a leak. You reused its password elsewhere.|Ignore the leak|Replace reused passwords starting with email|Change the nickname|Reuse spreads the risk.
+Lockout email|An urgent email asks for your password and code.|The logo is enough|Pressure and the request are both suspicious|Comply immediately|Check through the official app.
+Shared document|A stranger invites you to a document that asks for sign-in.|Enter details|Forward it|Check shares inside the cloud service|Do not sign in from an unexpected link.
+Before sharing a photo|A personal document is visible behind you.|Post it anyway|Hide the details and review the image|Add your address|Inspect the background too.
+Flashlight and contacts|A flashlight requests contacts.|Always allow|Decline and look for an alternative|Send it your contacts|Grant only necessary access.
+Similar networks|Two networks resemble the café name.|Join the strongest|Ask staff and disable auto-join|Try both|A network name alone proves little.
+Update or random file?|A pop-up asks you to disable protection to update.|Follow the pop-up|Keep protection on and update from an official source|Share the file|Use the normal updater.
+Unknown login|You get a sign-in alert you did not expect.|Follow its link|Ignore it|Check sessions independently and secure mail and passwords|Review recovery options too.
+Paid recovery|A stranger offers to restore your account for a fee and code.|Send the code|Use official recovery instead|Share your password|Never give a stranger access.
+Delivery notice|A message asks for a small fee for an unexpected delivery.|Pay through the link|Check orders in the delivery app|Send personal details|Check orders independently.
+Shared file|An unfamiliar sender wants you to sign in to see a file.|Sign in through the link|Check the sender and cloud app separately|Forward the link|Open your usual app directly.
+Game support|A player claims to be support and asks for a code.|Send the code|Report the message and use official support|Forward the code to a friend|Only use a code in the process you initiated.
