@@ -298,7 +298,7 @@
       fileSha = result.content?.sha || "";
       set(
         "sim-status",
-        "Опубликовано. GitHub Pages обновит тренажёры после публикации сайта.",
+        "Сохранено в бета-ветке. Для обновления сайта запусти сборку Pages из main.",
       );
     } catch (error) {
       set("sim-status", "Не удалось опубликовать: " + error.message);

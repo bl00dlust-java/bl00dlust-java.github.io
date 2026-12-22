@@ -32,3 +32,5 @@
 4. Сравните содержимое main и его опубликованные ресурсы до и после сборки. При откате возвращайте только изменения в бета-ветке.
 
 Справочные материалы — [компоненты Material 3](https://m3.material.io/components), [руководства по веб-реализации](https://md3.io/develop/), [движение Material](https://developer.android.com/reference/kotlin/androidx/compose/material3/MotionScheme).
+
+GitHub Pages разрешает развёртывание только из main. После изменения бета-ветки запустите из main процесс Build and deploy production plus beta preview в GitHub Actions. Он получает содержимое обеих веток и помещает бета-сборку в /beta/. Слияние веток для этого не требуется.

@@ -165,9 +165,9 @@
       fileSha = result.content?.sha || "";
       status(
         "content-status",
-        "Опубликовано. Коммит: " +
+        "Сохранено в бета-ветке. Коммит: " +
           (result.commit?.sha || "создан") +
-          ". GitHub Pages обновит сайт автоматически.",
+          ". Для обновления сайта запусти сборку Pages из main.",
       );
     } catch (error) {
       status("content-status", "Не удалось опубликовать: " + error.message);

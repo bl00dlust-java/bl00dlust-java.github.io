@@ -20,7 +20,7 @@
     .querySelectorAll("#content-status,#publishStatus,#sim-status")
     .forEach((el) =>
       new MutationObserver(() => {
-        if (/^(Опубликовано|Настройки опубликованы)/.test(el.textContent))
+        if (/^(Сохранено в бета-ветке|Настройки сохранены)/.test(el.textContent))
           dirty = false;
         if (/удалён из черновика/i.test(el.textContent)) dirty = true;
       }).observe(el, { childList: true }),
