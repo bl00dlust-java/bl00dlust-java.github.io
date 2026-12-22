@@ -8,7 +8,7 @@ const p = await b.newPage({
 });
 try {
   await p.goto(process.env.URL || "http://127.0.0.1:8014/beta/");
-  await p.click("#mode-go");
+  await p.waitForSelector("#begin");
   await p.click("#collapse");
   for (let i = 0; i < 20; i++) {
     const a = p.locator(".rail nav a").nth(i % 5);

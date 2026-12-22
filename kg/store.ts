@@ -49,7 +49,7 @@ export function apply() {
   r.dataset.color = String(p.color);
   r.dataset.theme =
     p.theme === "system" ? (dark.matches ? "dark" : "light") : p.theme;
-  r.dataset.static = String(!p.seen || p.motion === "lite" || reduce.matches);
+  r.dataset.static = String(p.motion === "lite" || reduce.matches);
   r.style.setProperty("--reading", p.size + "px");
 }
 for (const media of [dark, reduce])

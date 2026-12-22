@@ -98,10 +98,26 @@ export function Content({ b, c = course }: { b: Block; c?: Course }) {
     }
   }
 }
-function Notes({ l, b }: { l: Lesson; b: Block }) {
+function Notes({ l, block }: { l: Lesson; block: string }) {
+  const parts = l.blocks.filter(
+    (b) =>
+      !["archive", "summary", "rule"].includes(b.type) ||
+      data.marks.includes(b.id) ||
+      data.notes.some((n) => n.block === b.id),
+  );
+  const [id, choose] = useState(block);
+  const b =
+    parts.find((x) => x.id === id) ||
+    parts.find(
+      (x) =>
+        data.notes.some((n) => n.block === x.id) || data.marks.includes(x.id),
+    ) ||
+    parts[0] ||
+    l.blocks[0];
+
   const notes = data.notes.filter((n) => n.block === b.id),
     mark = data.marks.includes(b.id);
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(!!block && notes.length > 0);
   return (
     <div className="notes">
       <div className="row">
@@ -124,6 +140,21 @@ function Notes({ l, b }: { l: Lesson; b: Block }) {
           {t("Заметки", "Notes")} {notes.length || ""}
         </button>
       </div>
+      {show && (
+        <label>
+          {t("Фрагмент урока", "Lesson passage")}
+          <select value={b.id} onChange={(e) => choose(e.target.value)}>
+            {parts.map((x, i) => (
+              <option key={x.id} value={x.id}>
+                {i + 1}. {tr(x.text).slice(0, 40)}
+                {tr(x.text).length > 40 ? "…" : ""}{" "}
+                {data.marks.includes(x.id) ? "★" : ""}{" "}
+                {data.notes.some((n) => n.block === x.id) ? "✎" : ""}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
       {show &&
         [...notes, ...(!notes.length ? [undefined] : [])].map((n, i) => (
           <div className="row" key={i}>
@@ -260,14 +291,20 @@ export function Reader({
         </small>
       </div>
       <h1>{tr(l.title)}</h1>
-      {l.blocks.map((b) => (
-        <section key={b.id} id={b.id}>
-          <Content b={b} />
-          {!["archive", "summary", "rule"].includes(b.type) && (
-            <Notes l={l} b={b} />
-          )}
-        </section>
-      ))}
+      {l.blocks
+        .filter(
+          (b) =>
+            b.type !== "summary" ||
+            !l.blocks.some(
+              (x) => x.type === "rule" && tr(x.text) === tr(b.text),
+            ),
+        )
+        .map((b) => (
+          <section key={b.id} id={b.id}>
+            <Content b={b} />
+          </section>
+        ))}
+      <Notes l={l} block={block} />
       {m.id === "devices" && find("mobile") && (
         <a href={href("module", "mobile", 2)}>
           Wi-Fi · {t("Отдельный урок", "Related lesson")}
@@ -397,12 +434,15 @@ export function Password({
           onInput={() => evaluate()}
         />
         <button
-          className="round"
+          className="pill"
           aria-label={t("Показать символы", "Show characters")}
           aria-pressed={show}
           onClick={() => reveal(!show)}
         >
           <I n={show ? "visibility_off" : "visibility"} />
+          <span aria-hidden="true" className="reveal">
+            <span>{show ? t("Скрыть", "Hide") : t("Показать", "Show")}</span>
+          </span>
         </button>
       </div>
       <div className="row">
@@ -863,8 +903,7 @@ export function Quiz({ name }: { name: string }) {
   const [confirm, setConfirm] = useState(false),
     [owned, setOwned] = useState<boolean>(),
     [take, setTake] = useState(0);
-  const a = data.draft[name],
-    diag = name === "diagnostic";
+  const a = data.draft[name];
   useEffect(() => {
     let active = true,
       release = () => {};
@@ -945,23 +984,19 @@ export function Quiz({ name }: { name: string }) {
   return (
     <section className="read stack" id="question" tabIndex={-1}>
       <h1>
-        {diag
-          ? t("Подобрать маршрут", "Find my route")
-          : name === "exam"
-            ? t("Итоговый экзамен", "Final exam")
-            : tr(find(name)!.title)}
+        {name === "exam"
+          ? t("Итоговый экзамен", "Final exam")
+          : tr(find(name)!.title)}
       </h1>
       <div className="line">
         <b>
           {t("Вопрос", "Question")} {a.step + 1} / {a.items.length}
         </b>
         <small>
-          {diag
-            ? t("Без оценки", "Ungraded")
-            : t("Зачёт от ", "Pass at ") +
-              Math.ceil(a.items.length * a.threshold) +
-              " / " +
-              a.items.length}
+          {t("Зачёт от ", "Pass at ") +
+            Math.ceil(a.items.length * a.threshold) +
+            " / " +
+            a.items.length}
         </small>
       </div>
       <progress
@@ -970,8 +1005,8 @@ export function Quiz({ name }: { name: string }) {
         max={a.items.length}
       />
       <Options
+        key={q.id}
         q={q}
-        diagnostic={diag}
         answers={a.answers[q.id] || []}
         choose={(v) => change(() => (a.answers[q.id] = v))}
       />
@@ -992,11 +1027,6 @@ export function Quiz({ name }: { name: string }) {
               ? t("Дальше", "Next")
               : t("Пропустить", "Skip")}
         </button>
-        {diag && (
-          <button onClick={() => setConfirm(true)}>
-            {t("Показать маршрут", "Show route")}
-          </button>
-        )}
       </div>
       <details>
         <summary>
@@ -1020,15 +1050,10 @@ export function Quiz({ name }: { name: string }) {
               <p>
                 {t("Без ответа", "Unanswered")} ·{" "}
                 {gaps.map((i) => i + 1).join(", ")}.{" "}
-                {diag
-                  ? t(
-                      "Пропуски не влияют на маршрут.",
-                      "Skipped questions do not affect your route.",
-                    )
-                  : t(
-                      "За пропуски будет 0 баллов.",
-                      "Skipped questions earn zero points.",
-                    )}
+                {t(
+                  "За пропуски будет 0 баллов.",
+                  "Skipped questions earn zero points.",
+                )}
               </p>
               <button onClick={() => move(gaps[0])}>
                 {t("К пропускам", "Return to gaps")}
@@ -1071,11 +1096,9 @@ export function Review({ a }: { a: Attempt }) {
     m = find(a.key);
   return (
     <section className="read stack">
-      <h1>
-        {diag ? t("Твой маршрут", "Your route") : t("Разбор ответов", "Review")}
-      </h1>
+      <h1>{t("Разбор ответов", "Review")}</h1>
       {diag ? (
-        <Recommendations a={a} />
+        <p>{t("Вводный тест без оценки", "Ungraded introductory quiz")}</p>
       ) : (
         <div className="box">
           <h2>
@@ -1097,9 +1120,11 @@ export function Review({ a }: { a: Attempt }) {
             ? t("Продолжить", "Continue")
             : t("Мои результаты", "My results")}
         </a>
-        <a className="btn" href={href("quiz", a.key)}>
-          {t("Повторить", "Retry")}
-        </a>
+        {!diag && (
+          <a className="btn" href={href("quiz", a.key)}>
+            {t("Повторить", "Retry")}
+          </a>
+        )}
       </div>
       {a.items.map((q, i) => {
         const topic = course.topics.find((t) =>

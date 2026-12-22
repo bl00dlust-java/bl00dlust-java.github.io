@@ -40,6 +40,9 @@ import { I, Art, Dialog, Shield, step, href, go, number, Empty } from "./ui";
 import { Lab, Quiz, Reader, Review } from "./study";
 import type { Topic } from "./schema";
 import "./style.css";
+import "./motion.css";
+import { Pill } from "./ui";
+import { Trail } from "./trail";
 const More = lazy(() => import("./more"));
 const Editor = lazy(() => import("./editor"));
 const nav = () => [
@@ -49,169 +52,75 @@ const nav = () => [
   ["results", "monitoring", t("Итоги", "Results")],
   ["more", "more_horiz", t("Ещё", "More")],
 ];
-const sub = () => [
-  ["search", "search", t("Поиск", "Search")],
-  ["notes", "bookmark", t("Заметки", "Notes")],
-  ["knowledge", "library_books", t("Справочник", "Guide")],
-  ["tools", "construction", t("Инструменты", "Tools")],
-  ["certificate", "workspace_premium", t("Сертификат", "Certificate")],
-  ["settings", "settings", t("Настройки", "Settings")],
-];
-function Appearance({ first, close }: { first: boolean; close: () => void }) {
-  const p = data.prefs,
-    [value, set] = useState<"standard" | "lite">(
-      reduce.matches ? "lite" : "standard",
-    );
-  const choices = [
-    [
-      "standard",
-      t("Обычный", "Standard"),
-      t(
-        "Плавные переходы и анимированные иллюстрации.",
-        "Smooth transitions and animated artwork.",
-      ),
-    ],
-    [
-      "lite",
-      t("Лёгкий", "Lite"),
-      t(
-        "Без анимаций, с упрощёнными эффектами. Подойдёт, если движение отвлекает или устройство работает медленно.",
-        "No animation, simpler effects. Useful if movement distracts you or your device is slow.",
-      ),
-    ],
-  ] as const;
-  const skip = () => {
-    if (first) pref({ seen: true, motion: "auto" });
-    close();
-  };
-  useEffect(() => {
-    if (!first) return;
-    history.pushState({ mode: true }, "", location.href);
-    const back = () => skip();
-    addEventListener("popstate", back);
-    return () => {
-      removeEventListener("popstate", back);
-      if (history.state?.mode) history.back();
-    };
-  }, []);
+function Appearance({ close }: { close: () => void }) {
+  const p = data.prefs;
   return (
-    <Dialog
-      title={
-        first
-          ? t("Как показывать курс?", "How should the course look?")
-          : t("Оформление", "Appearance")
-      }
-      close={skip}
-    >
-      {!first && (
-        <>
-          <div className="row">
-            {(["system", "light", "dark"] as const).map((theme, i) => (
-              <button
-                key={theme}
-                data-theme-choice={theme}
-                aria-pressed={p.theme === theme}
-                onClick={() => pref({ theme })}
-              >
-                {
-                  [
-                    t("Система", "System"),
-                    t("Светлая", "Light"),
-                    t("Тёмная", "Dark"),
-                  ][i]
-                }
-              </button>
-            ))}
-          </div>
-          <div className="row colors">
-            {t(
-              "Лаванда,Синий,Изумруд,Бирюза,Роза,Апельсин",
-              "Lavender,Blue,Emerald,Teal,Rose,Orange",
-            )
-              .split(",")
-              .map((x, color) => (
-                <button
-                  key={color}
-                  data-color={color}
-                  className="round"
-                  aria-label={x}
-                  aria-pressed={p.color === color}
-                  onClick={() => pref({ color })}
-                >
-                  {p.color === color && <I n="check" />}
-                </button>
-              ))}
-          </div>
-        </>
-      )}
-      <fieldset className="stack">
-        <legend className="sr">{t("Режим", "Mode")}</legend>
-        {!first && (
-          <label className="choice">
+    <Dialog title={t("Оформление", "Appearance")} close={close}>
+      <div className="row">
+        {(["system", "light", "dark"] as const).map((theme, i) => (
+          <button
+            key={theme}
+            data-theme-choice={theme}
+            aria-pressed={p.theme === theme}
+            onClick={() => pref({ theme })}
+          >
+            {
+              [
+                t("Система", "System"),
+                t("Светлая", "Light"),
+                t("Тёмная", "Dark"),
+              ][i]
+            }
+          </button>
+        ))}
+      </div>
+      <div className="row colors">
+        {t(
+          "Лаванда,Синий,Изумруд,Бирюза,Роза,Апельсин",
+          "Lavender,Blue,Emerald,Teal,Rose,Orange",
+        )
+          .split(",")
+          .map((x, color) => (
+            <button
+              key={color}
+              data-color={color}
+              className="round"
+              aria-label={x}
+              aria-pressed={p.color === color}
+              onClick={() => pref({ color })}
+            >
+              {p.color === color && <I n="check" />}
+            </button>
+          ))}
+      </div>
+      <fieldset>
+        <legend>{t("Движение", "Motion")}</legend>
+        {(["auto", "standard", "lite"] as const).map((motion, i) => (
+          <label className="choice" key={motion}>
             <input
               type="radio"
               name="motion"
-              value="auto"
-              checked={p.motion === "auto"}
-              onChange={() => pref({ motion: "auto", seen: true })}
+              value={motion}
+              checked={p.motion === motion}
+              onChange={() => pref({ motion, seen: true })}
             />
-            {t("По системе", "System default")}
-          </label>
-        )}
-        {choices.map(([v, label, text]) => (
-          <label className="choice" key={v}>
-            <input
-              type="radio"
-              name="motion"
-              value={v}
-              checked={(first ? value : p.motion) === v}
-              onChange={() =>
-                first ? set(v) : pref({ motion: v, seen: true })
-              }
-            />
-            <span>
-              <strong>{label}</strong>
-              <small>{text}</small>
-            </span>
+            {
+              [
+                t("По системе", "System default"),
+                t("Обычный", "Standard"),
+                t("Лёгкий, без анимаций", "Lite, no animations"),
+              ][i]
+            }
           </label>
         ))}
       </fieldset>
-      {first ? (
-        <>
-          <small>
-            {t(
-              "Изменить выбор можно в разделе «Оформление».",
-              "You can change this in Appearance.",
-            )}
-          </small>
-          <div className="row">
-            <button
-              id="mode-go"
-              className="primary"
-              onClick={() => {
-                pref({ motion: value, seen: true });
-                close();
-              }}
-            >
-              {t("Продолжить", "Continue")}
-            </button>
-            <button id="skip" onClick={skip}>
-              {t("Пропустить", "Skip")}
-            </button>
-          </div>
-        </>
-      ) : (
-        <>
-          <label className="choice">
-            <input
-              type="checkbox"
-              checked={p.hover}
-              onChange={() => pref({ hover: !p.hover })}
-            />
-            {t("Раскрывать при наведении", "Expand on hover")}
-          </label>
-          <button onClick={close}>{t("Готово", "Done")}</button>
-        </>
+      {reduce.matches && (
+        <small>
+          {t(
+            "В системе включено ограничение движения.",
+            "Motion is reduced by your system.",
+          )}
+        </small>
       )}
     </Dialog>
   );
@@ -219,165 +128,174 @@ function Appearance({ first, close }: { first: boolean; close: () => void }) {
 function Navigation({
   page,
   settings,
+  query,
+  setQuery,
 }: {
   page: string;
   settings: () => void;
+  query: string;
+  setQuery: (q: string) => void;
 }) {
   const p = data.prefs,
     [open, setOpen] = useState(false),
-    [tip, setTip] = useState({ top: 0, text: "" }),
-    timer = useRef(0);
-  const wide = matchMedia("(min-width:1200px)").matches,
-    compact = !wide || p.compact;
-  const hide = () => {
-    clearTimeout(timer.current);
-    setOpen(false);
-    setTip({ top: 0, text: "" });
-  };
+    rail = useRef<HTMLElement>(null),
+    wide = matchMedia("(min-width:1200px)").matches,
+    collapsed = (!wide || p.compact) && !open,
+    lite = p.motion === "lite",
+    dark = document.documentElement.dataset.theme === "dark",
+    menu = t("Меню", "Menu"),
+    search = t("Поиск", "Search"),
+    current =
+      page === "module"
+        ? "course"
+        : page === "lab"
+          ? "practice"
+          : ["review", "quiz", "certificate"].includes(page)
+            ? "results"
+            : nav().some((n) => n[0] === page) ||
+                ["settings", "search"].includes(page)
+              ? page
+              : "more";
   useEffect(() => {
-    const key = (e: KeyboardEvent) => {
-      if (e.key === "Escape") hide();
+    const dismiss = (event: Event) => {
+      if (!rail.current?.contains(event.target as Node)) setOpen(false);
     };
-    document.addEventListener("keydown", key);
-    return () => document.removeEventListener("keydown", key);
-  }, []);
-  const current =
-    page === "module"
-      ? "course"
-      : page === "lab"
-        ? "practice"
-        : ["review", "quiz", "certificate"].includes(page)
-          ? "results"
-          : nav().some((n) => n[0] === page)
-            ? page
-            : "more";
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && open) {
+        setOpen(false);
+        document.getElementById("collapse")?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", escape);
+    };
+  }, [open]);
+  useEffect(() => setOpen(false), [wide]);
   const link = ([name, icon, title]: string[]) => (
     <a
       className="nav"
       key={name}
       href={"#/" + name}
-      onClick={hide}
+      onClick={() => setOpen(false)}
       aria-label={title}
       aria-current={name === current ? "page" : undefined}
     >
       <I n={icon} />
       <span className="label">{title}</span>
+      <span aria-hidden="true" className="reveal">
+        <span>{title}</span>
+      </span>
     </a>
   );
-  const menu = t("Меню", "Menu");
+  function searchFor(q: string) {
+    setQuery(q);
+    if (page !== "search") go("#/search");
+    else scrollTo(0, 0);
+  }
   return (
     <>
       <aside
-        className={"rail " + (open ? "open" : "")}
-        onMouseEnter={() => {
-          if (
-            compact &&
-            p.hover &&
-            matchMedia("(hover:hover) and (pointer:fine)").matches
-          )
-            timer.current = window.setTimeout(() => setOpen(true), 250);
-        }}
-        onMouseLeave={hide}
-        onFocus={(e) => {
-          if (e.target.matches(":focus-visible"))
-            setTip({
-              top: e.target.getBoundingClientRect().top,
-              text: e.target.getAttribute("aria-label") || "",
-            });
-        }}
-        onBlur={() => setTip({ top: 0, text: "" })}
+        ref={rail}
+        className={"rail " + (open ? "open" : collapsed ? "folded" : "")}
       >
-        <div className="brand">
-          <button
-            className="plain round"
-            id="collapse"
-            aria-label={menu}
-            aria-expanded={!compact || open}
-            onClick={() => {
-              if (wide) {
-                pref({ compact: !p.compact });
-                hide();
-              } else setOpen(!open);
+        <div className="railTop">
+          <form
+            role="search"
+            className="finder"
+            onSubmit={(e) => {
+              e.preventDefault();
+              searchFor(query);
+              document.querySelector<HTMLElement>("main .box")?.focus();
             }}
           >
-            <I n="menu" />
-          </button>
-          <strong className="label">{t("Меню курса", "Course menu")}</strong>
+            <I n="search" />
+            <input
+              type="search"
+              aria-label={search}
+              placeholder={search}
+              value={query}
+              onChange={(e) => searchFor(e.target.value)}
+              onClick={() => {
+                if (!query && page !== "search") searchFor("");
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Escape") {
+                  e.preventDefault();
+                  if (query) setQuery("");
+                  else e.currentTarget.blur();
+                }
+              }}
+            />
+          </form>
+          <Pill
+            id="collapse"
+            icon={collapsed ? "menu" : "chevron_left"}
+            title={
+              collapsed
+                ? t("Раскрыть меню", "Open menu")
+                : t("Свернуть меню", "Close menu")
+            }
+            expanded={!collapsed}
+            action={() =>
+              wide ? pref({ compact: !p.compact }) : setOpen(!open)
+            }
+          />
         </div>
         <nav aria-label={menu}>
           {nav().map(link)}
           <hr />
-          {sub().map(link)}
+          {link(["settings", "settings", t("Настройки", "Settings")])}
         </nav>
-        <button
-          className="nav"
-          onClick={() => {
-            hide();
-            settings();
-          }}
-          aria-label={t("Оформление", "Appearance")}
-        >
-          <I n="palette" />
-          <span className="label">{t("Оформление", "Appearance")}</span>
-        </button>
       </aside>
-      {compact && !open && tip.text && (
-        <div
-          role="tooltip"
-          style={{ top: Math.min(innerHeight - 52, tip.top) }}
-        >
-          {tip.text}
-        </div>
-      )}
       <nav className="dock" aria-label={menu}>
         {nav().map(link)}
       </nav>
       <header>
-        <a className="brand" href="#/">
+        <div className="brand">
           <I n="verified_user" />
           <b>
             {!page
               ? t("Безопасность", "Online safety")
               : t("Кибергигиена", "Cyber hygiene")}
           </b>
-        </a>
-        <div className="row">
-          <button
-            className="plain round"
-            aria-label={t("Язык · English", "Language · Русский")}
-            onClick={() => pref({ lang: en() ? "ru" : "en" })}
-          >
-            {en() ? "RU" : "EN"}
-          </button>
-          <button
-            className="plain round"
-            id="appearance"
-            onClick={settings}
-            aria-label={t("Оформление", "Appearance")}
-          >
-            <I n="palette" />
-          </button>
-          <button
-            className="plain round"
-            id="theme"
-            onClick={() =>
-              pref({
-                theme:
-                  document.documentElement.dataset.theme === "dark"
-                    ? "light"
-                    : "dark",
-              })
+        </div>
+        <div className="row quick">
+          <Pill
+            id="language"
+            icon="language"
+            title={en() ? "Русский" : "English"}
+            action={() => pref({ lang: en() ? "ru" : "en" })}
+          />
+          <Pill
+            id="mode"
+            icon="bolt"
+            title={t("Лёгкий режим", "Lite mode")}
+            pressed={lite}
+            action={() =>
+              pref({ motion: lite ? "standard" : "lite", seen: true })
             }
-            aria-label={t("Сменить тему", "Change theme")}
-          >
-            <I
-              n={
-                document.documentElement.dataset.theme === "dark"
-                  ? "light_mode"
-                  : "dark_mode"
-              }
-            />
-          </button>
+          />
+          <Pill
+            id="appearance"
+            icon="palette"
+            title={t("Оформление", "Appearance")}
+            action={settings}
+          />
+          <Pill
+            id="theme"
+            icon={dark ? "light_mode" : "dark_mode"}
+            title={
+              dark
+                ? t("Светлая тема", "Light mode")
+                : t("Тёмная тема", "Dark mode")
+            }
+            action={() => pref({ theme: dark ? "light" : "dark" })}
+          />
         </div>
       </header>
     </>
@@ -389,7 +307,7 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
     [q, query] = useState(""),
     [filter, setFilter] = useState(""),
     [limit, setLimit] = useState(0);
-  const list = catalog || d.prefs.list,
+  const list = catalog,
     total = topics.length,
     k = count(d),
     percentage = Math.floor((k * 100) / total);
@@ -409,7 +327,7 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
     ? resumable
       ? step(resumable).link
       : "#/results"
-    : d.last
+    : d.last && lastId !== "diagnostic"
       ? "#/" + d.last
       : "";
   const caption = resumable
@@ -418,9 +336,7 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
       ? t("Итоги", "Results")
       : lastId === "exam"
         ? t("Экзамен", "Exam")
-        : lastId === "diagnostic"
-          ? t("Диагностика", "Placement")
-          : t("Практика", "Practice");
+        : t("Практика", "Practice");
   const begin = href("module", topics[0].id, 0);
   const close = () => {
     select(undefined);
@@ -431,27 +347,51 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
   const duration = (m: Topic) =>
     m.lessons.reduce((n, l) => n + l.duration, 0) + 5;
   const detail = sel && (
-    <>
+    <Dialog title={tr(sel.title)} close={close}>
+      <div className="row topic-head">
+        <Art m={sel} />
+        <span>
+          {duration(sel)} {t("мин", "min")} · {sel.lessons.length}{" "}
+          {t("урока", "lessons")}
+        </span>
+      </div>
       <p>{tr(sel.goal)}</p>
-      <small>
-        {duration(sel)} {t("мин", "min")} · {tr(sel.scenario.title)}
-      </small>
-      <div className="stack slim">
-        {sel.lessons.map((l, i) => (
-          <a key={l.id} href={href("module", sel.id, i)}>
-            {d.lessons.includes(l.id) ? "✓" : number(i)}　{tr(l.title)}
+      <div className="stack slim topic-steps">
+        {[
+          ...sel.lessons.map((l, i) => ({
+            link: href("module", sel.id, i),
+            text: tr(l.title),
+            icon: data.lessons.includes(l.id) ? "check" : "auto_stories",
+          })),
+          {
+            link: step(sel).lab,
+            text: tr(sel.scenario.title),
+            icon: "experiment",
+          },
+          {
+            link: step(sel).quiz,
+            text: t("Тест по теме", "Topic test"),
+            icon: "quiz",
+          },
+        ].map((item) => (
+          <a
+            key={item.link}
+            href={item.link}
+            className={"btn " + (step(sel).link === item.link ? "primary" : "")}
+            id={step(sel).link === item.link ? "start-topic" : undefined}
+          >
+            <I n={item.icon} />
+            {item.text}
+            <I n="chevron_right" />
           </a>
         ))}
+        {step(sel).link.startsWith("#/review") && (
+          <a id="start-topic" className="btn primary" href={step(sel).link}>
+            {t("Разбор ответов", "Review answers")}
+          </a>
+        )}
       </div>
-      <a id="start-topic" className="btn primary" href={step(sel).link}>
-        {step(sel).done ? t("Результат", "Results") : t("Начать", "Start")}{" "}
-        <I n="arrow_forward" />
-      </a>
-      <div className="row">
-        <a href={step(sel).lab}>{t("Практика", "Practice")}</a>
-        <a href={step(sel).quiz}>{t("Тест", "Test")}</a>
-      </div>
-    </>
+    </Dialog>
   );
   const visible = topics.filter(
     (m) =>
@@ -459,7 +399,7 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
       (!filter || credit(d, m) === (filter === "done")) &&
       (!limit || duration(m) <= limit),
   );
-  const mobile = innerWidth < 960;
+
   return (
     <div className="stack map">
       {!catalog ? (
@@ -491,34 +431,13 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
                     : t("Начать с основ", "Start with basics")}
                   <I n="arrow_forward" />
                 </a>
-                <a className="btn plain" href="#/quiz?id=diagnostic">
-                  {t("Подобрать маршрут", "Find my route")} · 2 
-                  {t("мин", "min")}
-                </a>
               </div>
             </div>
             <Shield />
           </section>
           <div className="line">
             <h2>{t("Карта курса", "Course map")}</h2>
-            <div className="switch">
-              {[false, true].map((v) => (
-                <button
-                  key={String(v)}
-                  aria-pressed={list === v}
-                  onClick={() => {
-                    pref({ list: v });
-                    if (sel)
-                      requestAnimationFrame(() =>
-                        document.getElementById("topic-" + sel.id)?.focus(),
-                      );
-                  }}
-                >
-                  <I n={v ? "assignment" : "dashboard"} />
-                  {v ? t("Список", "List") : t("Карта", "Map")}
-                </button>
-              ))}
-            </div>
+            <small>{t("Выбери любую тему", "Pick any topic")}</small>
           </div>
         </>
       ) : (
@@ -556,8 +475,10 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
           </div>
         </>
       )}
-      <div className={"layout " + (sel && !mobile ? "split" : "")}>
-        <div className={list ? "stack slim" : "road"}>
+      {!list ? (
+        <Trail select={select} />
+      ) : (
+        <div className="stack slim">
           {visible.map((m) => {
             const i = topics.indexOf(m),
               s = step(m);
@@ -593,40 +514,20 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
             </Empty>
           )}
         </div>
-        {sel &&
-          (mobile ? (
-            <Dialog title={tr(sel.title)} close={close}>
-              {detail}
-            </Dialog>
-          ) : (
-            <div className="panel box stack">
-              <div className="line">
-                <h2>{tr(sel.title)}</h2>
-                <button
-                  className="round"
-                  aria-label={t("Закрыть", "Close")}
-                  onClick={close}
-                >
-                  <I n="close" />
-                </button>
-              </div>
-              {detail}
-            </div>
-          ))}
-      </div>
-      <a className="tile" href="#/quiz?id=exam">
-        <I n="workspace_premium" />
-        {t("Итоговый экзамен", "Final exam")} ·{" "}
-        {passed(d, "exam")
-          ? "✓"
-          : total * course.exam.reduce((a, b) => a + b, 0) +
-            " " +
-            t("вопроса", "questions")}
-        <I n="arrow_forward" />
-      </a>
-      <a href="#/settings">
-        {t("Скачать курс для работы без сети", "Download for offline use")}
-      </a>
+      )}
+      {detail}
+      {url !== "#/quiz?id=exam" && (
+        <a className="tile" href="#/quiz?id=exam">
+          <I n="workspace_premium" />
+          {t("Итоговый экзамен", "Final exam")} ·{" "}
+          {passed(d, "exam")
+            ? "✓"
+            : total * course.exam.reduce((a, b) => a + b, 0) +
+              " " +
+              t("вопроса", "questions")}
+          <I n="arrow_forward" />
+        </a>
+      )}
     </div>
   );
 }
@@ -646,13 +547,22 @@ function route() {
             ? "practice"
             : "";
   return {
-    page: page === "home" ? "" : page,
+    page:
+      page === "home" || (page === "quiz" && s.get("id") === "diagnostic")
+        ? ""
+        : page,
     id: s.get("id") || "",
     tab: s.get("tab"),
     block: s.get("block") || "",
   };
 }
-function Screen({ settings }: { settings: () => void }) {
+function Screen({
+  query,
+  setQuery,
+}: {
+  query: string;
+  setQuery: (q: string) => void;
+}) {
   const { page, id, tab, block } = route(),
     m = find(id);
   if (page === "" || page === "course") return <CourseMap catalog={!!page} />;
@@ -664,10 +574,7 @@ function Screen({ settings }: { settings: () => void }) {
         block={block}
       />
     );
-  if (
-    page === "quiz" &&
-    ((m && !m.archived) || ["exam", "diagnostic"].includes(id))
-  )
+  if (page === "quiz" && ((m && !m.archived) || id === "exam"))
     return <Quiz name={id} />;
   if (page === "review") {
     const a =
@@ -718,22 +625,28 @@ function Screen({ settings }: { settings: () => void }) {
     if (s) return <Lab s={s} />;
   }
   if (page === "editor") return <Editor />;
-  return <More page={page} settings={settings} />;
+  return <More page={page} query={query} setQuery={setQuery} />;
 }
 function App() {
   useData();
   const [, render] = useState(0),
-    [settings, set] = useState(false);
+    [settings, set] = useState(false),
+    [query, setQuery] = useState("");
   const { page } = route(),
     p = data.prefs;
   useEffect(() => {
     function navigate() {
       render((n) => n + 1);
       set(false);
+      if (route().page !== "search") setQuery("");
       scrollTo(0, 0);
       requestAnimationFrame(() => {
         if (
           !document.querySelector("dialog[open]") &&
+          !(
+            route().page === "search" &&
+            document.activeElement?.closest(".finder")
+          ) &&
           !document.querySelector("main")?.contains(document.activeElement)
         )
           document.querySelector("main")?.focus({ preventScroll: true });
@@ -746,8 +659,7 @@ function App() {
     for (const e of ["resize", "online", "offline"])
       addEventListener(e, update);
   }, []);
-  const open = () => set(true),
-    first = !page && !p.seen;
+  const open = () => set(true);
   const ok = status === "saved" || status === "saving";
   return (
     <div className={p.compact ? "compact" : ""}>
@@ -761,7 +673,12 @@ function App() {
       >
         {t("К содержанию", "Skip to content")}
       </a>
-      <Navigation page={page} settings={open} />
+      <Navigation
+        page={page}
+        settings={open}
+        query={query}
+        setQuery={setQuery}
+      />
       <main tabIndex={-1} id="content">
         {!ok && (
           <div className="notice row" role="alert">
@@ -794,7 +711,7 @@ function App() {
           </div>
         )}
         <Suspense fallback={<p role="status">{t("Загрузка…", "Loading…")}</p>}>
-          <Screen key={location.hash} settings={open} />
+          <Screen key={location.hash} query={query} setQuery={setQuery} />
         </Suspense>
         <footer>
           <span role="status">
@@ -807,13 +724,12 @@ function App() {
           · β {version} · <a href="#/privacy">{t("Данные", "Privacy")}</a>
         </footer>
       </main>
-      {(first || settings) && (
+      {settings && (
         <Appearance
-          first={first}
           close={() => {
             set(false);
             requestAnimationFrame(() =>
-              document.getElementById(first ? "begin" : "appearance")?.focus(),
+              document.getElementById("appearance")?.focus(),
             );
           }}
         />

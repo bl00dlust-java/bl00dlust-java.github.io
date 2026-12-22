@@ -104,11 +104,14 @@ export function Dialog({
             {title}
           </h2>
           <button
-            className="round plain"
+            className="pill"
             aria-label={t("Закрыть", "Close")}
             onClick={close}
           >
             <I n="close" />
+            <span className="reveal">
+              <span>{t("Закрыть", "Close")}</span>
+            </span>
           </button>
         </div>
         {children}
@@ -211,6 +214,64 @@ export function Shield() {
     </svg>
   );
 }
+export function Pill({
+  icon,
+  title,
+  action,
+  id,
+  pressed,
+  expanded,
+}: {
+  icon: string;
+  title: string;
+  action: () => void;
+  id?: string;
+  pressed?: boolean;
+  expanded?: boolean;
+}) {
+  return (
+    <button
+      className="pill"
+      id={id}
+      aria-label={title}
+      aria-pressed={pressed}
+      aria-expanded={expanded}
+      onClick={action}
+    >
+      <I n={icon} />
+      <span className="reveal" aria-hidden="true">
+        <span>{title}</span>
+      </span>
+    </button>
+  );
+}
+
+// Rounded lobes for the Material cookie, flower, clover and sunny silhouettes.
+// The two variants share their outline so a theme change never shifts the icon.
+function outline(lobes: number, depth: number, turn: number) {
+  const points = Array.from({ length: 120 }, (_, j) => {
+    const a = (j * Math.PI) / 60,
+      r = 39 - (depth * (1 + Math.cos(lobes * a + turn))) / 2;
+    return [40 + r * Math.cos(a), 40 + r * Math.sin(a)]
+      .map((v) => v.toFixed(2))
+      .join(" ");
+  });
+  return "M" + points.join("L") + "Z";
+}
+const silhouettes = [
+  [8, 5, 0],
+  [4, 10, 0],
+  [12, 6, 3],
+  [5, 8, 2],
+  [6, 6, 3],
+  [9, 4, 2],
+  [7, 8, 1],
+  [4, 6, 3],
+  [10, 5, 3],
+  [6, 10, 0],
+  [12, 4, 0],
+  [5, 5, 0],
+].map(([n, d, a]) => outline(n, d, a));
 export function Art({ m }: { m: Topic }) {
   const i = Math.max(
     0,
@@ -218,22 +279,16 @@ export function Art({ m }: { m: Topic }) {
   );
   return (
     <span aria-hidden="true" className={"art art" + (i % 6)}>
-      <svg viewBox="0 0 80 80">
-        <path
-          fill="currentColor"
-          opacity=".16"
-          d={
-            [
-              "M4 37Q12 1 43 5Q82 9 75 44Q70 78 31 74Q0 70 4 37",
-              "M21 6H56Q74 6 74 26V56Q74 74 56 74H21Q6 74 6 56V22Q6 6 21 6",
-              "M40 2Q48 3 63 17Q94 42 62 63Q41 89 18 64Q-9 42 15 19Z",
-            ][i % 3]
-          }
-          transform={"rotate(" + (i % 2 ? 12 : -8) + " 40 40)"}
-        />
-        <path d="M67 2l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor" />
-        <circle cx="10" cy="65" r="4" fill="currentColor" />
-      </svg>
+      {(["light", "dark"] as const).map((theme) => (
+        <svg key={theme} data-variant={theme} viewBox="0 0 80 80">
+          <path
+            d={silhouettes[i % silhouettes.length]}
+            fill="var(--shape)"
+            stroke={theme === "dark" ? "var(--edge)" : "none"}
+            strokeWidth="1.4"
+          />
+        </svg>
+      ))}
       <I n={m.icon} />
     </span>
   );

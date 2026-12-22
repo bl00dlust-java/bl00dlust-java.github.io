@@ -60,9 +60,9 @@ try {
     }
   }
   console.log("15 legacy simulations x 3 outcomes OK");
-  await p.goto(base + "#/quiz?id=diagnostic");
+  await p.goto(base + "#/quiz?id=basics");
   await p.waitForSelector("#question");
-  await p.locator("main [value=unknown]").check();
+  await p.locator("#question input").first().check();
   await click("#next");
   await p.waitForFunction(() =>
     document
@@ -71,7 +71,7 @@ try {
   );
   await p.reload();
   await p.waitForSelector("#question");
-  assert.equal((await state(p)).draft.diagnostic.step, 1);
+  assert.equal((await state(p)).draft.basics.step, 1);
   await click("header button");
   await p.waitForFunction(() => document.documentElement.lang === "en");
   assert.match(await p.innerText("#question"), /Question 2/);
@@ -86,7 +86,7 @@ try {
   await p.waitForSelector("#question");
   await p.goForward();
   await p.waitForSelector("#lesson-next");
-  console.log("diagnostic resume, locale, system theme, back/forward OK");
+  console.log("test resume, locale, system theme, back/forward OK");
   for (const url of [
     "classic.html#/module?id=basics",
     "hub.html#practice",
@@ -115,10 +115,7 @@ try {
   }
   console.log("legacy routes and unknown route OK");
   await p.goto(base);
-  await p
-    .waitForSelector("#skip")
-    .then(() => click("#skip"))
-    .catch(() => {});
+  await p.waitForSelector("#begin");
   await p.setViewportSize({ width: 640, height: 360 });
   await p.evaluate(() => (document.documentElement.style.zoom = "2"));
   await p.screenshot({ path: out + "/zoom.png" });

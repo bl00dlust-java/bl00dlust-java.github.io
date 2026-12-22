@@ -7,7 +7,7 @@ const p = await b.newPage({ viewport: { width: 390, height: 844 } });
 const base = process.env.URL || "http://127.0.0.1:8014/beta/";
 try {
   await p.goto(base);
-  await p.click("#skip");
+  await p.waitForSelector("#begin");
   await p.addScriptTag({
     path: process.env.AXE || "../audit/node_modules/axe-core/axe.min.js",
   });

@@ -1,0 +1,768 @@
+/* Web equivalents of M3 Expressive spatial and effect spring tokens.
+   https://m3.material.io/styles/motion/overview/specs */
+:root {
+  --spatial-fast: 350ms cubic-bezier(0.42, 1.67, 0.21, 0.9);
+  --spatial: 500ms cubic-bezier(0.38, 1.21, 0.22, 1);
+  --spatial-slow: 650ms cubic-bezier(0.39, 1.29, 0.35, 0.98);
+  --effects-fast: 150ms cubic-bezier(0.31, 0.94, 0.34, 1);
+  --effects: 200ms cubic-bezier(0.34, 0.8, 0.34, 1);
+  --effects-slow: 300ms cubic-bezier(0.34, 0.88, 0.34, 1);
+}
+html,
+.hero,
+.box,
+.read,
+.rail,
+.block,
+details,
+.brand,
+header,
+.dock,
+.choice,
+dialog,
+.trail,
+footer,
+small,
+.trail .caption {
+  transition:
+    background-color var(--effects-slow),
+    color var(--effects),
+    border-color var(--effects);
+}
+:is(button, .btn, .nav, .tile) {
+  transition:
+    scale var(--spatial-fast),
+    border-radius var(--spatial-fast),
+    background-color var(--effects),
+    color var(--effects),
+    box-shadow var(--effects),
+    padding var(--spatial-fast);
+}
+:is(button, .btn, .nav, .tile):not(:disabled):active {
+  scale: 0.965;
+  border-radius: 12px;
+}
+:is(button, .btn, .nav, .tile):focus-visible:before {
+  opacity: 0.1;
+}
+:is(button, .btn, .nav, .tile):hover:before {
+  opacity: 0.08;
+}
+:is(button, .btn, .nav, .tile):active:before {
+  opacity: 0.14;
+}
+:is(button, .btn, .nav, .tile):before {
+  transition: opacity var(--effects-fast);
+}
+:is(.btn, button):not(
+    .pill,
+    .round,
+    .waypoint,
+    .tile,
+    .word,
+    .answer,
+    .choice
+  ):has(> .mi):is(:hover, :focus-visible) {
+  border-radius: 50px;
+  box-shadow: 0 3px 10px var(--shadow);
+}
+.btn > .mi,
+button > .mi,
+.nav > .mi {
+  transition:
+    translate var(--spatial-fast),
+    rotate var(--spatial),
+    scale var(--spatial);
+}
+.btn:is(:hover, :focus-visible) > .mi:last-child {
+  translate: 3px 0;
+}
+.pill,
+.rail.folded .nav {
+  background: var(--paper);
+  color: var(--ink);
+  display: inline-flex;
+  width: max-content;
+  max-width: none;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 16px;
+  gap: 0;
+  justify-content: flex-start;
+  flex: none;
+  padding: 0 12px;
+  white-space: nowrap;
+}
+.pill[aria-pressed="true"],
+.rail .nav[aria-current] {
+  background: var(--high);
+  color: var(--ink);
+}
+.pill:is(:focus-visible, :hover),
+.rail.folded .nav:is(:focus-visible, :hover) {
+  background: var(--tonal);
+  border-radius: 60px;
+  z-index: 2;
+  box-shadow: 0 3px 12px var(--shadow);
+}
+.reveal {
+  display: grid;
+  grid-template-columns: 0fr;
+  opacity: 0;
+  transition:
+    grid-template-columns var(--spatial),
+    opacity var(--effects);
+}
+.reveal > span {
+  overflow: hidden;
+  min-width: 0;
+}
+.reveal > span:before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+}
+.reveal > span:after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+}
+:is(.pill, .folded .nav):is(:focus-visible, :hover) .reveal {
+  grid-template-columns: 1fr;
+  opacity: 1;
+}
+.nav .reveal {
+  display: none;
+}
+.folded .nav .reveal {
+  display: grid;
+}
+.quick {
+  gap: 8px;
+}
+.quick .mi {
+  animation: turn-in var(--spatial);
+}
+#mode[aria-pressed="true"] {
+  background: var(--primary);
+  color: var(--on);
+}
+#mode:is(:hover, :focus-visible) .mi {
+  scale: 1.15;
+  rotate: 12deg;
+}
+#theme:is(:hover, :focus-visible) .mi,
+#appearance:is(:hover, :focus-visible) .mi,
+.rail a[href="#/settings"]:is(:hover, :focus-visible) .mi {
+  rotate: 45deg;
+}
+#language:is(:hover, :focus-visible) .mi {
+  rotate: -20deg;
+}
+.rail {
+  padding: 16px;
+  overflow: visible;
+  gap: 24px;
+}
+.railTop {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  position: relative;
+  z-index: 2;
+}
+.rail.folded .railTop {
+  display: grid;
+  grid-template-columns: 48px;
+  gap: 12px;
+}
+.rail:not(.folded) #collapse {
+  position: absolute;
+  right: 0;
+}
+.rail:not(.folded) #collapse:is(:hover, :focus-visible) {
+  z-index: 3;
+}
+.rail.folded {
+  padding-inline: 18px;
+}
+.rail nav {
+  grid-template-columns: 100%;
+  gap: 8px;
+}
+.rail .nav {
+  min-height: 52px;
+}
+.rail .nav[aria-current] > .mi {
+  animation: turn-in var(--spatial);
+}
+.rail.folded .nav {
+  background-color: var(--low);
+  min-height: 48px;
+}
+.rail.folded .nav[aria-current] {
+  background-color: var(--high);
+}
+.rail.folded .nav:is(:hover, :focus-visible) {
+  background-color: var(--tonal);
+}
+.rail:not(.folded) .nav:is(:hover, :focus-visible) {
+  background-color: var(--tonal);
+  padding-left: 22px;
+}
+.rail.open .label {
+  animation: slide-label var(--spatial);
+}
+.finder {
+  display: flex;
+  align-items: center;
+  position: relative;
+  background: var(--paper);
+  height: 52px;
+  width: calc(100% - 56px);
+  border-radius: 50px;
+  transition:
+    width var(--spatial),
+    box-shadow var(--effects),
+    background-color var(--effects);
+}
+.finder > .mi {
+  position: absolute;
+  left: 14px;
+  pointer-events: none;
+  color: var(--muted);
+}
+.finder input[type="search"] {
+  border: 0;
+  background: transparent;
+  border-radius: inherit;
+  min-width: 48px;
+  padding: 0 12px 0 46px;
+  min-height: 100%;
+  color: var(--ink);
+  outline: none;
+}
+.finder input::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+.finder:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
+}
+.rail.folded .finder {
+  width: 48px;
+  height: 48px;
+}
+.rail.folded .finder .mi {
+  left: 12px;
+}
+.rail.folded .finder:not(:hover, :focus-within) input {
+  opacity: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.rail.folded .finder:is(:hover, :focus-within) {
+  width: 260px;
+  z-index: 3;
+  box-shadow:
+    0 0 0 2px var(--primary),
+    0 8px 20px var(--shadow);
+}
+.rail.open {
+  animation: slide-label var(--spatial);
+}
+@media (max-height: 532px) {
+  .rail {
+    overflow-y: auto;
+    scrollbar-width: none;
+    gap: 10px;
+  }
+  .rail.folded:has(
+      :focus-visible,
+      .nav:hover,
+      .finder:hover,
+      .finder:focus-within,
+      #collapse:hover
+    ) {
+    width: 300px;
+    background: linear-gradient(90deg, var(--low) 84px, transparent 84px);
+    pointer-events: none;
+  }
+  .rail.folded :is(.nav, #collapse, .finder) {
+    pointer-events: auto;
+  }
+  .rail.folded hr {
+    width: 48px;
+    margin-inline: 0;
+  }
+}
+@media (min-width: 600px) {
+  .mobile-only {
+    display: none;
+  }
+}
+@media (max-width: 850px) {
+  .quick {
+    gap: 4px;
+  }
+  .quick:has(.pill:hover, .pill:focus-visible) ~ * {
+    display: none;
+  }
+  header:has(.pill:hover, .pill:focus-visible) .brand b {
+    display: none;
+  }
+}
+@container (width < 500px) {
+  .mobile-only.tile {
+    display: flex;
+  }
+  .mobile-only[type="search"] {
+    display: block;
+  }
+}
+@container (width < 405px) {
+  header .brand b {
+    display: none;
+  }
+  header .brand > .mi {
+    display: grid;
+  }
+  header .quick .reveal {
+    display: none;
+  }
+  header {
+    padding-inline: 16px;
+  }
+}
+@media (hover: none) {
+  .pill:hover:not(:focus-visible) .reveal,
+  .rail.folded .nav:hover:not(:focus-visible) .reveal {
+    grid-template-columns: 0fr;
+    opacity: 0;
+  }
+}
+/* Connected course trail. Each node is a single focusable target. */
+.trail {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  border-radius: 32px;
+  padding: 24px 0;
+  row-gap: 12px;
+}
+.trail-lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+}
+.trail-lines g {
+  color: var(--outline);
+}
+.trail-lines .finished {
+  color: var(--primary);
+}
+.trail-lines path {
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.track {
+  stroke-width: 4;
+  stroke-dasharray: 1;
+  opacity: 0.44;
+  animation: trace var(--spatial-slow);
+}
+.finished .track {
+  opacity: 1;
+}
+.direction {
+  stroke-width: 3.5;
+  animation: appear var(--effects-slow) 0.28s backwards;
+}
+.waypoint {
+  border-radius: 32px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  justify-content: start;
+  align-items: center;
+  color: var(--ink);
+  background: none;
+  text-align: center;
+  gap: 8px;
+  padding: calc(8px + var(--drop) * 1px) 8px calc(32px - var(--drop) * 1px);
+  min-width: 0;
+  animation: rise var(--spatial) calc(25ms * var(--order)) backwards;
+}
+.waypoint:before {
+  display: none;
+}
+.waypoint:focus-visible {
+  outline-offset: -4px;
+}
+.waypoint .caption {
+  display: grid;
+  gap: 3px;
+  max-width: 100%;
+}
+.waypoint b {
+  font-size: clamp(16px, 1.3vw, 20px);
+  font-weight: 650;
+  letter-spacing: -0.025em;
+}
+.waypoint small {
+  font-size: 14px;
+  line-height: 20px;
+}
+.waypoint .caption .mi {
+  width: 18px;
+  height: 18px;
+  font-size: 18px;
+}
+.waypoint:is(:hover, :focus-visible) b,
+.waypoint.done small {
+  color: var(--primary);
+}
+.waypoint .art {
+  width: clamp(80px, 6.6vw, 104px);
+}
+.waypoint .art .mi {
+  font-size: 38px;
+  width: 44px;
+  height: 44px;
+}
+.art {
+  --shape: hsl(var(--art) 75% 86%);
+  --edge: transparent;
+  position: relative;
+  transition: scale var(--spatial-fast);
+}
+.art0 {
+  --art: var(--h);
+}
+.art:not(.art0) {
+  color: hsl(var(--art) 65% 26%);
+}
+.art svg {
+  display: none;
+  transform-origin: 50% 50%;
+  transition:
+    rotate var(--spatial-slow),
+    scale var(--spatial);
+}
+.art svg[data-variant="light"] {
+  display: block;
+}
+[data-theme="dark"] .art svg[data-variant="light"] {
+  display: none;
+}
+[data-theme="dark"] .art svg[data-variant="dark"] {
+  display: block;
+}
+[data-theme="dark"] .art {
+  --shape: hsl(var(--art) 46% 24%);
+  --edge: hsl(var(--art) 50% 37%);
+}
+[data-theme="dark"] .art:not(.art0) {
+  color: hsl(var(--art) 80% 85%);
+}
+.art .mi {
+  transition:
+    scale var(--spatial),
+    translate var(--spatial);
+}
+.art svg path {
+  transform-origin: center;
+  animation: spin-in var(--spatial-slow) calc(var(--order, 0) * 25ms) backwards;
+}
+:is(.tile, .waypoint, .topic-head):is(:hover, :focus-visible, :active)
+  .art
+  svg {
+  rotate: 128deg;
+  scale: 1.14;
+}
+:is(.tile, .waypoint, .topic-head):is(:hover, :focus-visible, :active)
+  .art
+  .mi {
+  scale: 1.12;
+  translate: 0 -2px;
+}
+.waypoint.done .art:after {
+  content: "✓";
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  background: var(--primary);
+  color: var(--on);
+  font-size: 16px;
+  border-radius: 50%;
+  width: 26px;
+  line-height: 26px;
+}
+.tile:is(:hover, :focus-visible) {
+  border-radius: 36px;
+  box-shadow: 0 4px 14px var(--shadow);
+}
+.topic-steps .btn {
+  justify-content: flex-start;
+  border-radius: 12px;
+  text-align: left;
+}
+.topic-steps .btn:first-child {
+  border-radius: 24px 24px 12px 12px;
+}
+.topic-steps .btn:last-child {
+  border-radius: 12px 12px 24px 24px;
+}
+.topic-steps .btn > .mi:last-child {
+  margin-left: auto;
+}
+.topic-head {
+  font-weight: 600;
+  color: var(--muted);
+}
+.trail[data-columns="1"] {
+  row-gap: 14px;
+  padding: 18px 0;
+}
+.trail[data-columns="1"] .waypoint {
+  padding: 6px 12px;
+  flex-direction: row;
+  justify-content: flex-start;
+  text-align: left;
+  gap: 14px;
+}
+.trail[data-columns="1"] .waypoint:nth-of-type(even) {
+  flex-direction: row-reverse;
+  justify-content: flex-start;
+  text-align: right;
+}
+.trail[data-columns="1"] .waypoint .art {
+  width: 70px;
+}
+.trail[data-columns="1"] .waypoint .caption {
+  max-width: calc(100% - 98px);
+}
+.trail[data-columns="1"] .track {
+  stroke-width: 3;
+}
+.trail[data-columns="1"] .direction {
+  stroke-width: 3;
+}
+.trail[data-columns="1"] .waypoint .caption {
+  background: var(--paper);
+  border-radius: 12px;
+  padding: 3px;
+}
+.notes {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+.notes select {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+.notes button {
+  min-height: 48px;
+}
+.notes button[aria-pressed="true"] .mi,
+.choice:has(:checked) input {
+  animation: turn-in var(--spatial);
+}
+/* Small movements respond to actions. Nothing in the course depends on them. */
+main > section:not(.read),
+main > div:not(.map, .notice),
+.read,
+.hero,
+.message,
+.bubble,
+details[open] > :not(summary),
+.notes textarea,
+.notes label {
+  animation: arrive var(--spatial);
+}
+.hero .shield {
+  animation: unfold var(--spatial-slow);
+}
+.shield .float {
+  animation: float-in 1.6s ease-in-out 2;
+}
+.shield .float path:last-child {
+  stroke-dasharray: 110;
+  animation: checkmark var(--spatial-slow) 0.28s backwards;
+}
+.shield:hover .float {
+  rotate: -12deg;
+  transition: rotate var(--spatial);
+}
+.shield .float {
+  transition: rotate var(--spatial);
+}
+.hero .btn:hover {
+  box-shadow: 0 5px 18px var(--shadow);
+}
+.cards .tile,
+.topic-steps .btn,
+.read > section,
+.choice,
+.answer {
+  animation: arrive var(--spatial) backwards;
+}
+:is(.cards, .topic-steps, .read, fieldset) > :nth-child(2) {
+  animation-delay: 40ms;
+}
+:is(.cards, .topic-steps, .read, fieldset) > :nth-child(3) {
+  animation-delay: 80ms;
+}
+:is(.cards, .topic-steps, .read, fieldset) > :nth-child(4) {
+  animation-delay: 120ms;
+}
+:is(.cards, .topic-steps, .read, fieldset) > :nth-child(n + 5) {
+  animation-delay: 160ms;
+}
+dialog[open] {
+  animation: unfold var(--spatial);
+}
+dialog[open]::backdrop {
+  animation: appear var(--effects);
+}
+@media (max-width: 599px) {
+  dialog[open] {
+    animation: sheet var(--spatial);
+  }
+}
+progress::-webkit-progress-value {
+  transition: width var(--spatial);
+}
+.choice:has(:checked) {
+  border-radius: 28px;
+}
+.choice {
+  transition:
+    background-color var(--effects),
+    border-radius var(--spatial-fast),
+    border-color var(--effects);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes checkmark {
+  from {
+    stroke-dashoffset: 110;
+  }
+}
+@keyframes trace {
+  from {
+    stroke-dashoffset: 1;
+  }
+}
+@keyframes float-in {
+  50% {
+    translate: 0 -9px;
+    rotate: 4deg;
+  }
+}
+@keyframes spin-in {
+  from {
+    transform: rotate(-85deg) scale(0.64);
+  }
+}
+@keyframes turn-in {
+  from {
+    rotate: -32deg;
+    scale: 0.68;
+  }
+}
+@keyframes slide-label {
+  from {
+    translate: -14px 0;
+    opacity: 0.4;
+  }
+}
+@keyframes arrive {
+  from {
+    translate: 0 16px;
+    opacity: 0.35;
+  }
+}
+@keyframes unfold {
+  from {
+    scale: 0.86;
+    translate: 0 12px;
+    opacity: 0.3;
+  }
+}
+@keyframes sheet {
+  from {
+    translate: 0 70%;
+    opacity: 0.3;
+  }
+}
+[data-static="true"] dialog::backdrop {
+  animation: none !important;
+}
+
+@keyframes rise {
+  from {
+    translate: 0 18px;
+  }
+}
+.rail:not(.folded) .nav:not([aria-current]):not(:hover, :focus-visible) {
+  border-radius: 16px;
+}
+.rail:not(.folded) .nav:is(:hover, :focus-visible) {
+  border-radius: 60px;
+}
+.rail:not(.folded) .nav:not([aria-current]) {
+  width: calc(100% - 12px);
+  transition:
+    width var(--spatial),
+    background-color var(--effects),
+    border-radius var(--spatial-fast),
+    padding var(--spatial-fast);
+}
+.rail:not(.folded) .nav:not([aria-current]):is(:hover, :focus-visible) {
+  width: 100%;
+}
+.trail .caption {
+  background: var(--paper);
+  padding-inline: 4px;
+  border-radius: 12px;
+}
+.trail[data-columns="1"] .waypoint .caption {
+  max-width: calc(100% - 90px);
+}
+.trail[data-columns="1"] {
+  row-gap: 20px;
+}
+@media (hover: hover) {
+  .btn.primary:not(.topic-steps .btn):has(.mi) {
+    border-radius: 16px;
+  }
+  .btn.primary:not(.topic-steps .btn):has(.mi):is(:hover, :focus-visible) {
+    border-radius: 52px;
+    padding-inline: 26px;
+  }
+}
+@media (max-width: 599px) {
+  .hero .btn.primary:has(.mi):is(:hover, :focus-visible) {
+    padding-inline: 10px;
+  }
+}
+#phrase {
+  min-width: 80px;
+}
+#question .choice,
+#question progress {
+  animation: rise var(--spatial);
+}

@@ -237,7 +237,7 @@ function Results() {
             <a key={a.id} href={href("review", a.id)}>
               {fmt(a.finished!)} ·{" "}
               {a.key === "diagnostic"
-                ? t("Маршрут", "Route")
+                ? t("Вводный тест", "Introductory quiz")
                 : (find(a.key)
                     ? tr(find(a.key)!.title)
                     : t("Экзамен", "Exam")) +
@@ -537,8 +537,18 @@ function faq() {
     ],
   ];
 }
-function Library({ notes = false }: { notes?: boolean }) {
-  const [q, set] = useState(""),
+function Library({
+  notes = false,
+  query,
+  setQuery,
+}: {
+  notes?: boolean;
+  query: string;
+  setQuery: (q: string) => void;
+}) {
+  const [local, update] = useState(""),
+    q = notes ? local : query,
+    set = notes ? update : setQuery,
     [type, filter] = useState("");
   const kinds = [
     t("Уроки", "Lessons"),
@@ -601,8 +611,10 @@ function Library({ notes = false }: { notes?: boolean }) {
     <>
       <input
         type="search"
-        autoFocus
-        aria-label={t("Поиск", "Search")}
+        className={notes ? "" : "mobile-only"}
+        aria-label={
+          notes ? t("Фильтр заметок", "Filter notes") : t("Поиск", "Search")
+        }
         placeholder={t("Что найти?", "Search for…")}
         value={q}
         onChange={(e) => set(e.target.value)}
@@ -625,8 +637,8 @@ function Library({ notes = false }: { notes?: boolean }) {
         <Empty>
           {notes
             ? t(
-                "Добавь заметку или закладку под текстом урока.",
-                "Add a note or bookmark below a lesson block.",
+                "Открой урок и добавь заметку или закладку.",
+                "Open a lesson to add a note or bookmark.",
               )
             : t(
                 "Совпадений нет. Сократи запрос.",
@@ -705,10 +717,12 @@ function Tools() {
 }
 export default function More({
   page,
-  settings,
+  query,
+  setQuery,
 }: {
   page: string;
-  settings: () => void;
+  query: string;
+  setQuery: (q: string) => void;
 }) {
   if (page === "results") return <Results />;
   const section =
@@ -729,7 +743,14 @@ export default function More({
         <h1>{t("Ещё", "More")}</h1>
         <div className="cards">
           {pages().map(([p, i, n]) => (
-            <a key={p} className="tile" href={"#/" + p}>
+            <a
+              key={p}
+              className={
+                "tile " +
+                (["search", "settings"].includes(p) ? "mobile-only" : "")
+              }
+              href={"#/" + p}
+            >
               <I n={i} />
               {n}
             </a>
@@ -751,9 +772,6 @@ export default function More({
       <h1>{title}</h1>
       {section === "settings" && (
         <>
-          <button className="primary" onClick={settings}>
-            {t("Оформление", "Appearance")}
-          </button>
           <Offline />
           <Backup />
         </>
@@ -761,7 +779,11 @@ export default function More({
       {section === "certificate" && <Certificate />}
       {section === "tools" && <Tools />}
       {["search", "notes"].includes(section) && (
-        <Library notes={section === "notes"} />
+        <Library
+          notes={section === "notes"}
+          query={query}
+          setQuery={setQuery}
+        />
       )}
       {["knowledge", "help"].includes(section) &&
         (section === "knowledge" ? guide() : faq()).map(([q, a]) => (
@@ -862,7 +884,6 @@ export default function More({
           )}
         </p>
       )}
-      <a href="#/more">{t("Все разделы", "All sections")}</a>
     </div>
   );
 }

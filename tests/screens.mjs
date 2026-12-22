@@ -47,7 +47,7 @@ for (const engine of [chromium, firefox, webkit]) {
     p.setDefaultTimeout(5200);
     p.on("pageerror", (e) => issues.push(e.name));
     await p.goto(base);
-    await p.waitForSelector("#skip");
+    await p.waitForSelector("#begin");
     await p.evaluate(() => document.fonts.ready);
     const shot = async (suffix) =>
       p.screenshot({
@@ -55,7 +55,7 @@ for (const engine of [chromium, firefox, webkit]) {
         animations: "disabled",
       });
     if (name === "chromium") await shot("first");
-    await p.click("#skip");
+    assert.equal(await p.locator("dialog[open]").count(), 0);
     await p.reload();
     await p.waitForSelector("#topic-mobile");
     assert.equal(await p.locator("dialog[open]").count(), 0);
@@ -92,6 +92,7 @@ for (const engine of [chromium, firefox, webkit]) {
       "sizes",
       JSON.stringify(issues),
     );
+    assert.deepEqual(issues, []);
     await p.setViewportSize({ width: 390, height: 844 });
     await p.click("#topic-mobile");
     await p.locator("dialog #start-topic").click();

@@ -27,7 +27,7 @@ import { quiz, state } from "./helpers.mjs";
 const click = (s) => p.locator(s).first().click();
 try {
   await p.goto(base);
-  await click("#skip");
+  await p.waitForSelector("#begin");
   await click("#topic-passwords");
   await click("#start-topic");
   for (let i = 0; i < 3; i++) {

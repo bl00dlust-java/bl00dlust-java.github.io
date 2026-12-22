@@ -40,7 +40,7 @@ const saved = () =>
   );
 try {
   await p.goto(base);
-  await click("#mode-go");
+  await p.waitForSelector("#begin");
   console.log(b.version(), c.version, new URL(base).pathname);
   await visit("settings");
   await click("#download");
@@ -56,11 +56,11 @@ try {
   await p.reload();
   await p.getByText(/Доступен без сети/).waitFor();
   await visit("search");
-  await p.fill("input[type=search]", "фишинг");
+  await p.fill(".finder input", "фишинг");
   assert((await p.locator("main a.box").count()) > 0);
   await visit("quiz?id=diagnostic");
-  await quiz(p, "diagnostic", 0);
-  assert.equal(await p.locator("main .tile").count(), 3);
+  await p.waitForSelector(".trail");
+  assert.equal(await p.locator(".waypoint").count(), c.topics.length);
   for (const [i, m] of [...c.topics].reverse().entries()) {
     await visit("module?id=" + m.id + "&tab=0");
     for (let j = 0; j < 3; j++) {
