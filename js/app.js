@@ -125,7 +125,7 @@
     catch {
         return '—';
     } }
-    function route() { const raw = location.hash.replace(/^#\/?/, ''); const [name, query = ''] = raw.split('?'); const params = new URLSearchParams(query); return { name: name || 'home', id: params.get('id'), tab: params.get('tab') }; }
+    function route() { if (location.hash === "#app" && currentRoute) return currentRoute; const raw = location.hash.replace(/^#\/?/, ''); const [name, query = ''] = raw.split('?'); const params = new URLSearchParams(query); return { name: name || 'home', id: params.get('id'), tab: params.get('tab') }; }
     function nav(path) { location.hash = '/' + path; }
     function shell(content) {
         app.innerHTML = content;
@@ -151,7 +151,7 @@
         return `<div class="page-kicker"><span class="eyebrow">${kicker}</span></div><h1 class="page-title">${title}</h1>${lead ? `<p class="page-lead">${lead}</p>` : ''}`;
     }
     function renderHome() {
-        const nextHref = state.last ? (state.last.stage === 'quiz' ? `#/quiz?id=${state.last.id}` : state.last.stage === 'review' ? `#/review?id=${state.last.id}&tab=${state.last.attemptIndex || 0}` : `#/module?id=${state.last.id}`) : '#/course';
+        const nextHref = state.last ? (state.last.stage === 'quiz' ? `#/quiz?id=${state.last.id}` : state.last.stage === 'review' ? `#/review?id=${state.last.id}&tab=${state.last.attemptIndex || 0}` : `#/module?id=${state.last.id}`) : '#/module?id=basics';
         const done = completedCount(), pct = overallPercent();
         const moduleTiles = modules.map((m, i) => {
             const colors = ['tile-iris', 'tile-cyan', 'tile-pale', 'tile-deep', 'tile-orchid', 'tile-periwinkle'];
@@ -170,16 +170,16 @@
           <div class="hero-copy reveal">
             <div class="hero-topline">БЕСПЛАТНЫЙ КУРС · БЕЗ РЕГИСТРАЦИИ</div>
             <h1>Твоя цифровая жизнь.<br><em>Под твоим контролем.</em></h1>
-            <p class="hero-lead">Практический курс о том, как защищать аккаунты, личные данные и устройства. Спокойно, понятно и на примерах из повседневной жизни.</p>
+            <p class="hero-lead">Научись распознавать фишинг, защищать аккаунты и восстанавливать доступ на примерах из повседневной жизни.</p>
             <div class="hero-actions">
               <a class="button" href="${nextHref}">${state.last ? 'Продолжить обучение' : 'Начать обучение'} <span>→</span></a>
               <a class="button button-ghost" href="#/course">Посмотреть программу</a>
             </div>
           </div>
           <div class="hero-meta reveal" aria-label="Параметры курса">
-            <div><b>06</b><span>МОДУЛЕЙ · ОТ ОСНОВ К ПРАКТИКЕ</span></div>
-            <div><b>18</b><span>УРОКОВ · ТЕОРИЯ И ПРИМЕРЫ</span></div>
-            <div><b>75%</b><span>ПОРОГ · БЕЗ ЛИМИТА ПОПЫТОК</span></div>
+            <div><b>06</b><span>МОДУЛЕЙ</span></div>
+            <div><b>18</b><span>УРОКОВ</span></div>
+            <div><b>75%</b><span>ПОРОГ</span></div>
           </div>
         </div>
       </section>
@@ -305,8 +305,8 @@
         const first = answers.indexOf(null);
         form.querySelectorAll('.quiz-question')[first]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         return;
-    } const correct = answers.filter((a, i) => a === m.quiz[i][2]).length; const score = Math.round(correct / m.quiz.length * 100); const passed = score >= 75; const attempt = { date: new Date().toISOString(), answers, correct, total: m.quiz.length, score, passed }; state.attempts[id] = state.attempts[id] || []; state.attempts[id].push(attempt); state.last = { id, lesson: state.lesson[id] || 0, stage: 'review', attemptIndex: state.attempts[id].length - 1 }; if (passed && !state.completed[id])
-        state.completed[id] = { date: attempt.date, score }; save(); renderReview(id, state.attempts[id].length - 1); }
+    } const correct = answers.filter((a, i) => a === m.quiz[i][2]).length; const score = Math.round(correct / m.quiz.length * 100); const passed = score >= 75; const attempt = { date: new Date().toISOString(), answers, correct, total: m.quiz.length, score, passed }; state.attempts[id] = state.attempts[id] || []; state.attempts[id].push(attempt); if (state.attempts[id].length > 100) state.attempts[id].shift(); state.last = { id, lesson: state.lesson[id] || 0, stage: 'review', attemptIndex: state.attempts[id].length - 1 }; if (passed && !state.completed[id])
+        state.completed[id] = { date: attempt.date, score }; save(); nav(`review?id=${id}&tab=${state.last.attemptIndex}`); }
     function renderReview(id, index) {
         const m = byId[id], attempt = (state.attempts[id] || [])[index];
         if (!m || !attempt) {
@@ -459,6 +459,11 @@
         handleQuizSubmit(currentRoute.id);
     } });
     document.addEventListener('change', (e) => { const input = e.target; if (!(input instanceof HTMLInputElement) || input.type !== 'radio' || !/^q\d+$/.test(input.name)) return; const form = $('#quiz-form'); if (!form) return; const total = byId[currentRoute.id]?.quiz.length || 0; const answered = form.querySelectorAll('.quiz-question input[type="radio"]:checked').length; const label = $('#quiz-progress-label'), bar = $('.quiz-progress-track'), fill = $('#quiz-progress-fill'), submit = $('#quiz-submit'), hint = $('#quiz-progress-hint'); if (label) label.textContent = `Ответы: ${answered} из ${total}`; if (bar) bar.setAttribute('aria-valuenow', String(answered)); if (fill) fill.style.width = `${total ? answered / total * 100 : 0}%`; if (submit) submit.disabled = answered !== total; if (hint) hint.textContent = answered === total ? 'Все ответы выбраны. Можно завершить тест.' : `Осталось ответить: ${total - answered}.`; });
+    document.querySelector('.skip-link')?.addEventListener('click', event => {
+        event.preventDefault();
+        app.focus();
+        app.scrollIntoView();
+    });
     window.addEventListener('hashchange', () => { const mobile = $('#mobile-nav'), toggle = $('[data-action="menu"]'); if (mobile) {
         mobile.hidden = true;
         toggle?.setAttribute('aria-expanded', 'false');
