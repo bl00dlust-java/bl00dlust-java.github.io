@@ -15,6 +15,18 @@ const lines = (name) =>
 const words = lines("lessons"),
   previous = lines("previous"),
   labs = lines("labs");
+// A multiple-answer item must have its own four choices from the same scenario.
+// Row format: id | prompt | correct | distractor | correct | distractor | explanation.
+const multiple = new Map();
+for (const [[id], ...pairs] of lines("multiple")) {
+  if (
+    multiple.has(id) ||
+    pairs.length !== 6 ||
+    pairs.some((pair) => pair.length !== 2)
+  )
+    throw Error("Invalid multiple-choice row: " + id);
+  multiple.set(id, pairs);
+}
 const source = {
   p: "https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams",
   a: "https://consumer.ftc.gov/articles/how-recover-your-hacked-email-or-social-media-account",
@@ -128,21 +140,13 @@ const topics = lines("topics").map(
         ),
       );
       if (!prev || j === 2) {
-        const other = rows[(j + 1) % 3];
+        const key = prefix + "c";
+        if (!multiple.has(key)) throw Error("Missing question: " + key);
+        const [prompt, a, b, c, d, explanation] = multiple.get(key);
         items.push(
-          question(
-            prefix + "c",
-            3,
-            lid,
-            [
-              "Выбери обе безопасные меры. " + story[0],
-              "Choose both safe actions. " + story[1],
-            ],
-            [yes, no, other[2], other[3]],
-            [0, 2],
-            why.map((x, k) => x + " " + other[4][k]),
-          ),
+          question(key, 3, lid, prompt, [a, b, c, d], [0, 2], explanation),
         );
+        multiple.delete(key);
       }
       return {
         id: "n" + j,
@@ -225,7 +229,8 @@ const course = existsSync("kg/release.json")
 const errors = validate(course);
 if (
   !existsSync("kg/release.json") &&
-  (old.length !== 6 ||
+  (multiple.size !== 0 ||
+    old.length !== 6 ||
     topics.length !== 12 ||
     extras.length !== 15 ||
     topics.flatMap((t) => t.items).length !== 108 ||

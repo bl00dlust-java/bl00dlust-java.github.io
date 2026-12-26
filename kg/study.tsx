@@ -18,7 +18,18 @@ import {
   union,
   shuffle,
 } from "./domain";
-import { data, change, save, refresh, status, pref, tr, t, en } from "./store";
+import {
+  data,
+  change,
+  save,
+  flush,
+  refresh,
+  status,
+  pref,
+  tr,
+  t,
+  en,
+} from "./store";
 import { I, href, go, step, Dialog, External, Empty, Art } from "./ui";
 import type {
   Topic,
@@ -855,18 +866,35 @@ export function Options({
   q,
   answers,
   choose,
+  numbered = false,
   diagnostic = false,
 }: {
   q: Question;
   answers: string[];
   choose: (v: string[]) => void;
+  numbered?: boolean;
   diagnostic?: boolean;
 }) {
   const multi = q.correct.length > 1;
   return (
-    <fieldset>
+    <fieldset aria-describedby={numbered ? "quiz-instruction" : undefined}>
       <legend>{tr(q.prompt)}</legend>
-      {multi && (
+      {numbered && (
+        <small id="quiz-instruction" aria-live="polite">
+          {multi
+            ? t("Выбери несколько ответов", "Select multiple answers") +
+              " · " +
+              t("выбрано ", "selected ") +
+              answers.length +
+              t(" из ", " of ") +
+              q.correct.length +
+              (answers.length > q.correct.length
+                ? t(". Сними лишние отметки.", ". Deselect extra choices.")
+                : "")
+            : t("Выбери один ответ", "Choose one answer")}
+        </small>
+      )}
+      {!numbered && multi && (
         <small>
           {t("Выбери все подходящие ответы", "Select all that apply")}
         </small>
@@ -876,7 +904,7 @@ export function Options({
         ...(diagnostic
           ? [{ id: "unknown", text: ["Не знаю", "I don’t know"] as Pair }]
           : []),
-      ].map((o) => (
+      ].map((o, index) => (
         <label className="choice" key={o.id}>
           <input
             type={multi ? "checkbox" : "radio"}
@@ -893,7 +921,16 @@ export function Options({
               )
             }
           />
-          {tr(o.text)}
+          {numbered && (
+            <span className="choice-key" aria-hidden="true">
+              {answers.includes(o.id) ? (
+                <I n="check" />
+              ) : (
+                t("АБВГДЕЖЗИКЛМ", "ABCDEFGHIJKL")[index]
+              )}
+            </span>
+          )}
+          <span>{tr(o.text)}</span>
         </label>
       ))}
     </fieldset>
@@ -901,7 +938,6 @@ export function Options({
 }
 export function Quiz({ name }: { name: string }) {
   const [confirm, setConfirm] = useState(false),
-    [reached, setReached] = useState(0),
     [owned, setOwned] = useState<boolean>(),
     [take, setTake] = useState(0);
   const a = data.draft[name];
@@ -932,7 +968,9 @@ export function Quiz({ name }: { name: string }) {
         });
       if (!active) return;
       setOwned(true);
-      return new Promise<void>((r) => (release = r));
+      await new Promise<void>((r) => (release = r));
+      // A tab taking over this Web Lock must see the last answer.
+      await flush();
     };
     if (navigator.locks)
       navigator.locks.request(
@@ -964,23 +1002,56 @@ export function Quiz({ name }: { name: string }) {
     );
   if (!a || !owned)
     return <p role="status">{t("Открываем попытку…", "Opening attempt…")}</p>;
-  const q = a.items[a.step],
-    total = a.items.length,
-    answered = a.items.map((v) => Boolean(a.answers[v.id]?.length)),
-    gaps = answered.flatMap((done, i) => (done ? [] : [i])),
-    // The grid remembers gaps on backtracking without adding fields to the draft.
-    last = Math.max(reached, a.step, answered.lastIndexOf(true)),
-    skipped = new Set(gaps.filter((i) => i < last && i !== a.step));
+  const q = a.items[a.step];
+  const total = a.items.length;
+  // Empty arrays mark explicit skips. No key means no answer has been given.
+  // Count selections only: correctness is checked after the final confirmation.
+  const states = a.items.map((item) => {
+    const chosen = a.answers[item.id];
+    if (!chosen) return "pending";
+    if (!chosen.length) return "skipped";
+    return chosen.length === item.correct.length ? "answered" : "partial";
+  });
+  const idsFor = (state: (typeof states)[number]) =>
+    states.flatMap((value, i) => (value === state ? [i] : []));
+  const skipped = idsFor("skipped"),
+    pending = idsFor("pending"),
+    partial = idsFor("partial");
+  const count = total - skipped.length - pending.length - partial.length;
+  const nextSkip =
+    skipped.find((i) => i > a.step) ?? skipped.find((i) => i !== a.step);
+  const selection = a.answers[q.id] || [];
+  const canFinish = a.step + 1 === total || count + skipped.length === total;
+  const labels = {
+    answered: t("Есть ответ", "Answered"),
+    skipped: t("Пропущен", "Skipped"),
+    pending: t("Без ответа", "Unanswered"),
+    partial: t("Не завершён", "Incomplete"),
+  };
   function move(i: number) {
-    setReached(last);
     a.step = i;
     save();
     setConfirm(false);
-    requestAnimationFrame(() => document.getElementById("question")?.focus());
+    requestAnimationFrame(() => {
+      const card = document.getElementById("question");
+      if (!card || document.querySelector("dialog[open]")) return;
+      card.focus({ preventScroll: true });
+      const top = document.querySelector<HTMLElement>(".quiz-title");
+      if (top && top.getBoundingClientRect().top < 0)
+        top.scrollIntoView({ block: "start" });
+    });
   }
-  function advance() {
-    if (a.step + 1 < total) return move(a.step + 1);
-    setReached(total);
+  function choose(values: string[]) {
+    change(() => {
+      if (values.length) a.answers[q.id] = values;
+      else delete a.answers[q.id];
+    });
+  }
+  function advance(skip: boolean) {
+    if (data.draft[name]?.items[a.step]?.id !== q.id) return;
+    if (skip) a.answers[q.id] = [];
+    if (!canFinish) return move(a.step + 1);
+    if (skip) save();
     setConfirm(true);
   }
   const finish = () => {
@@ -991,80 +1062,125 @@ export function Quiz({ name }: { name: string }) {
       delete d.draft[name];
       d.last = href("review", a.id).slice(2);
     });
-    go(href("review", a.id));
+    // Browser Back must not silently start a fresh attempt after submission.
+    location.replace(href("review", a.id));
   };
   return (
     <section className="quiz stack">
-      <h1>
-        {name === "exam"
-          ? t("Итоговый экзамен", "Final exam")
-          : tr(find(name)!.title)}
-      </h1>
+      <div className="line quiz-title">
+        <h1>
+          <I n={name === "exam" ? "workspace_premium" : "quiz"} />
+          {name === "exam"
+            ? t("Итоговый экзамен", "Final exam")
+            : tr(find(name)!.title)}
+        </h1>
+        <button
+          className="quiz-jump"
+          aria-controls="quiz-map"
+          onClick={() => {
+            const panel = document.getElementById("quiz-map");
+            panel?.scrollIntoView({ block: "start" });
+            panel
+              ?.querySelector<HTMLButtonElement>("[aria-current]")
+              ?.focus({ preventScroll: true });
+          }}
+        >
+          <I n="dashboard" />
+          {t("Вопросы", "Questions")}
+        </button>
+      </div>
       <div className="quiz-layout">
         <section
           className="box stack"
           id="question"
           tabIndex={-1}
           aria-labelledby="question-count"
+          aria-describedby="quiz-instruction"
         >
           <div className="stack slim">
-            <b id="question-count">
-              {t("Вопрос", "Question")} {a.step + 1} / {total}
-            </b>
+            <div className="line quiz-meta">
+              <b id="question-count">
+                {t("Вопрос", "Question")} {a.step + 1} / {total}
+                {states[a.step] === "skipped" && (
+                  <span className="quiz-skipped-label">
+                    {" "}
+                    · {labels.skipped}
+                  </span>
+                )}
+              </b>
+              <small id="quiz-completed" aria-live="polite">
+                {t("Отвечено ", "Answered ")}
+                {count}
+                {t(" из ", " of ")}
+                {total}
+              </small>
+            </div>
             <progress
-              aria-labelledby="question-count"
-              value={a.step + 1}
+              aria-labelledby="quiz-completed"
+              value={count}
               max={total}
             />
           </div>
           <Options
             key={q.id}
             q={q}
-            answers={a.answers[q.id] || []}
-            choose={(v) => change(() => (a.answers[q.id] = v))}
+            answers={selection}
+            choose={choose}
+            numbered
           />
-          <div className="quiz-actions actions">
+          <div className="quiz-actions">
             <button disabled={!a.step} onClick={() => move(a.step - 1)}>
               <I n="arrow_back" />
               {t("Назад", "Back")}
             </button>
-            <button
-              id="skip-question"
-              className="plain"
-              disabled={answered[a.step]}
-              onClick={advance}
-            >
-              {t("Пропустить", "Skip")}
-            </button>
+            {selection.length > 0 ? (
+              <button
+                id="clear-answer"
+                className="plain"
+                onClick={() => {
+                  choose([]);
+                  document
+                    .querySelector<HTMLInputElement>("#question input")
+                    ?.focus({ preventScroll: true });
+                }}
+              >
+                {t("Снять выбор", "Clear choice")}
+              </button>
+            ) : (
+              <button
+                id="skip-question"
+                className="plain"
+                onClick={() => advance(true)}
+              >
+                {t("Пропустить", "Skip")}
+              </button>
+            )}
             <button
               id="next"
               className="primary"
-              disabled={!answered[a.step]}
-              onClick={advance}
+              disabled={states[a.step] !== "answered"}
+              onClick={() => advance(false)}
             >
-              {a.step + 1 === total
-                ? t("Завершить", "Finish")
-                : t("Далее", "Next")}
-              <I n={a.step + 1 === total ? "check" : "arrow_forward"} />
+              {canFinish ? t("Завершить", "Finish") : t("Далее", "Next")}
+              <I n={canFinish ? "check" : "arrow_forward"} />
             </button>
           </div>
         </section>
-        <nav className="box stack quiz-map" aria-labelledby="quiz-map-title">
+        <nav
+          id="quiz-map"
+          className="box stack quiz-map"
+          aria-labelledby="quiz-map-title"
+        >
           <h2 id="quiz-map-title">{t("Вопросы", "Questions")}</h2>
           <div className="quiz-steps">
             {a.items.map((item, i) => {
               const current = i === a.step;
-              const status = answered[i]
-                ? t("Есть ответ", "Answered")
-                : skipped.has(i)
-                  ? t("Пропущен", "Skipped")
-                  : t("Без ответа", "Unanswered");
+              const status = labels[states[i]];
               return (
                 <button
                   key={item.id}
-                  className={
-                    current ? "primary" : skipped.has(i) ? "skipped" : ""
-                  }
+                  className={states[i]}
+                  title={status}
                   aria-current={current ? "step" : undefined}
                   aria-label={
                     t("Вопрос ", "Question ") + (i + 1) + ", " + status
@@ -1072,22 +1188,51 @@ export function Quiz({ name }: { name: string }) {
                   onClick={() => move(i)}
                 >
                   {i + 1}
-                  {answered[i] && <I n="check" />}
+                  {states[i] === "answered" && <I n="check" />}
+                  {states[i] === "partial" && <I n="edit" />}
                 </button>
               );
             })}
           </div>
-          <div className="stack slim quiz-key">
-            <small className="line">
-              <I n="check" />
-              {t("Отвечено", "Answered")}
-              <b>{total - gaps.length}</b>
-            </small>
-            <small className="line">
-              <span className="skipped" aria-hidden="true" />
+          <div className="quiz-key">
+            <div className="line">
+              <span aria-hidden="true" className="key-current" />
+              {t("Сейчас открыт", "Current")}
+              <b>№ {a.step + 1}</b>
+            </div>
+            <div className="line">
+              <span aria-hidden="true" className="answered">
+                <I n="check" />
+              </span>
+              {t("Есть ответ", "Answered")}
+              <b>{count}</b>
+            </div>
+            <div className="line">
+              <span aria-hidden="true" className="skipped" />
               {t("Пропущено", "Skipped")}
-              <b>{skipped.size}</b>
-            </small>
+              <b>{skipped.length}</b>
+            </div>
+            <div className="line">
+              <span aria-hidden="true" />
+              {t("Без ответа", "Unanswered")}
+              <b>{pending.length}</b>
+            </div>
+            {partial.length > 0 && (
+              <div className="line">
+                <span className="partial" aria-hidden="true">
+                  <I n="edit" />
+                </span>
+                {t("Не завершено", "Incomplete")}
+                <b>{partial.length}</b>
+              </div>
+            )}
+            {nextSkip !== undefined && (
+              <button className="to-skipped" onClick={() => move(nextSkip)}>
+                {t("К пропуску № ", "Go to skipped #")}
+                {nextSkip + 1}
+                <I n="arrow_forward" />
+              </button>
+            )}
           </div>
           <div className="row quiz-pass">
             <I n="trophy" />
@@ -1105,19 +1250,47 @@ export function Quiz({ name }: { name: string }) {
           title={t("Завершить попытку?", "Finish attempt?")}
           close={() => setConfirm(false)}
         >
-          {gaps.length > 0 && (
+          <p>
+            {t("Отвечено ", "Answered ")}
+            {count} / {total}.
+          </p>
+          {skipped.length > 0 && (
+            <p>
+              {t("Пропущено", "Skipped")} ·{" "}
+              {skipped.map((i) => i + 1).join(", ")}
+            </p>
+          )}
+          {pending.length > 0 && (
+            <p>
+              {t("Без ответа", "Unanswered")} ·{" "}
+              {pending.map((i) => i + 1).join(", ")}
+            </p>
+          )}
+          {partial.length > 0 && (
+            <p>
+              {t("Не завершено", "Incomplete")} ·{" "}
+              {partial.map((i) => i + 1).join(", ")}
+            </p>
+          )}
+          {count < total && (
             <>
               <p>
-                {t("Без ответа", "Unanswered")} ·{" "}
-                {gaps.map((i) => i + 1).join(", ")}.{" "}
                 {t(
-                  "За пропуски будет 0 баллов.",
-                  "Skipped questions earn zero points.",
+                  "За пропуски и незавершённые вопросы будет 0 баллов.",
+                  "Skipped and unfinished questions earn zero points.",
                 )}
               </p>
-              <button onClick={() => move(gaps[0])}>
-                {t("К пропускам", "Return to gaps")}
-              </button>
+              {skipped.length > 0 && (
+                <button onClick={() => move(skipped[0])}>
+                  {t("К пропускам", "Return to gaps")}
+                </button>
+              )}
+              {partial.length + pending.length > 0 && (
+                <button onClick={() => move(partial[0] ?? pending[0])}>
+                  {t("Продолжить с № ", "Continue at #")}
+                  {(partial[0] ?? pending[0]) + 1}
+                </button>
+              )}
             </>
           )}
           <button id="submit" className="primary" onClick={finish}>
@@ -1153,7 +1326,12 @@ export function Recommendations({ a }: { a?: Attempt }) {
 }
 export function Review({ a }: { a: Attempt }) {
   const diag = a.key === "diagnostic",
-    m = find(a.key);
+    m = find(a.key),
+    quiz = href("quiz", a.key),
+    next = m && !credit(data, m) ? step(m).next : "#/results",
+    retry = data.draft[a.key]
+      ? t("Продолжить тест", "Resume test")
+      : t("Повторить", "Retry");
   return (
     <section className="read stack">
       <h1>{t("Разбор ответов", "Review")}</h1>
@@ -1172,17 +1350,16 @@ export function Review({ a }: { a: Attempt }) {
         </div>
       )}
       <div className="row">
-        <a
-          className="btn primary"
-          href={m && !credit(data, m) ? step(m).next : "#/results"}
-        >
-          {m && !credit(data, m)
-            ? t("Продолжить", "Continue")
-            : t("Мои результаты", "My results")}
+        <a className="btn primary" href={next}>
+          {next === quiz
+            ? retry
+            : next === "#/results"
+              ? t("Мои результаты", "My results")
+              : t("Продолжить", "Continue")}
         </a>
-        {!diag && (
-          <a className="btn" href={href("quiz", a.key)}>
-            {t("Повторить", "Retry")}
+        {!diag && next !== quiz && (
+          <a className="btn" href={quiz}>
+            {retry}
           </a>
         )}
       </div>
@@ -1195,23 +1372,39 @@ export function Review({ a }: { a: Attempt }) {
             .filter((o) => ids.includes(o.id))
             .map((o) => tr(o.text))
             .join(" · ");
+        const chosen = a.answers[q.id];
+        const right = correct(a, q);
         return (
           <section key={q.id} className="box stack">
             <b>
               {i + 1}. {tr(q.prompt)}
             </b>
-            <p>
-              {correct(a, q) ? "✓ " : ""}
-              {t("Твой ответ — ", "Your answer — ")}
-              {answer(a.answers[q.id]) ||
-                (a.answers[q.id]?.includes("unknown")
-                  ? t("Не знаю", "Unsure")
-                  : t("Пропуск", "Skipped"))}
-            </p>
-            <strong>
-              {t("Верно — ", "Correct — ")}
-              {answer(q.correct)}
+            <strong className="row">
+              <I n={right ? "check_circle" : "info"} />
+              {right
+                ? t("Верно", "Correct")
+                : !chosen
+                  ? t("Без ответа", "Unanswered")
+                  : !chosen.length
+                    ? t("Пропущен", "Skipped")
+                    : chosen.includes("unknown")
+                      ? t("Не знаю", "Unsure")
+                      : chosen.length !== q.correct.length
+                        ? t("Ответ не завершён", "Incomplete answer")
+                        : t("Ошибка", "Incorrect")}
             </strong>
+            {answer(chosen) && (
+              <p>
+                {t("Твой ответ — ", "Your answer — ")}
+                {answer(chosen)}
+              </p>
+            )}
+            {!right && (
+              <p>
+                {t("Верный ответ — ", "Correct answer — ")}
+                {answer(q.correct)}
+              </p>
+            )}
             {tr(q.explanation)}
             {topic && (
               <a

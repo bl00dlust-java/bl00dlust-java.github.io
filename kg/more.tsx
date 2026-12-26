@@ -21,7 +21,17 @@ import {
   type Cert,
 } from "./domain";
 import { data, read, replace, tr, t, en, change, status } from "./store";
-import { Dialog, I, Empty, External, Shield, Art, step, href } from "./ui";
+import {
+  Dialog,
+  I,
+  Empty,
+  External,
+  Shield,
+  Art,
+  step,
+  href,
+  questionPosition,
+} from "./ui";
 import { Offline, task } from "./offline";
 import { Recommendations } from "./study";
 const fmt = (s: string) =>
@@ -173,7 +183,12 @@ function Results() {
           </div>
           <a className="btn primary" href="#/quiz?id=exam">
             {t("Экзамен", "Exam")} ·{" "}
-            {exam === undefined ? t("Начать", "Start") : exam + "%"}
+            {data.draft.exam
+              ? t("Продолжить · ", "Resume · ") +
+                questionPosition(data.draft.exam)
+              : exam === undefined
+                ? t("Начать", "Start")
+                : exam + "%"}
           </a>
         </div>
         <Shield />

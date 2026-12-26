@@ -8,6 +8,7 @@ import {
   historyFor,
   passed,
   type Data,
+  type Attempt,
 } from "./domain";
 import type { Topic } from "./schema";
 export const I = ({ n }: { n: string }) => (
@@ -24,6 +25,9 @@ export const go = (to: string) => {
   location.hash = to;
 };
 export const number = (i: number) => String(i + 1).padStart(2, "0");
+export function questionPosition(a: Attempt) {
+  return t("вопрос ", "question ") + (a.step + 1) + " / " + a.items.length;
+}
 export function step(m: Topic, d: Data = data) {
   const done = credit(d, m),
     a = d.draft[m.id],
@@ -35,10 +39,7 @@ export function step(m: Topic, d: Data = data) {
     lab = href("lab", m.scenario.id);
   const next = n >= 0 ? lesson : !practice ? lab : quiz;
   const draft = a
-    ? t("Тест · вопрос ", "Test · question ") +
-      (a.step + 1) +
-      " / " +
-      a.items.length
+    ? t("Тест · ", "Test · ") + questionPosition(a)
     : d.training[m.scenario.id]
       ? t("Продолжить задание", "Resume task")
       : "";

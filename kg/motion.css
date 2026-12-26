@@ -574,7 +574,8 @@ button > .mi,
   min-height: 48px;
 }
 .notes button[aria-pressed="true"] .mi,
-.choice:has(:checked) input {
+.choice:has(:checked) .choice-key,
+.choice:has(:checked) input:only-child {
   animation: turn-in var(--spatial);
 }
 /* Small movements respond to actions. Nothing in the course depends on them. */
@@ -643,7 +644,7 @@ progress::-webkit-progress-value {
   transition: width var(--spatial);
 }
 .choice:has(:checked) {
-  border-radius: 28px;
+  border-radius: var(--big);
 }
 .choice {
   transition:

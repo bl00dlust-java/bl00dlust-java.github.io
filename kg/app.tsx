@@ -41,7 +41,7 @@ import { Lab, Quiz, Reader, Review } from "./study";
 import type { Topic } from "./schema";
 import "./style.css";
 import "./motion.css";
-import { Pill } from "./ui";
+import { Pill, questionPosition } from "./ui";
 import { Trail } from "./trail";
 const More = lazy(() => import("./more"));
 const Editor = lazy(() => import("./editor"));
@@ -335,7 +335,8 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
     : reviewed
       ? t("Итоги", "Results")
       : lastId === "exam"
-        ? t("Экзамен", "Exam")
+        ? t("Экзамен", "Exam") +
+          (d.draft.exam ? " · " + questionPosition(d.draft.exam) : "")
         : t("Практика", "Practice");
   const begin = href("module", topics[0].id, 0);
   const close = () => {
@@ -370,7 +371,9 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
           },
           {
             link: step(sel).quiz,
-            text: t("Тест по теме", "Topic test"),
+            text: d.draft[sel.id]
+              ? t("Тест · ", "Test · ") + questionPosition(d.draft[sel.id])
+              : t("Тест по теме", "Topic test"),
             icon: "quiz",
           },
         ].map((item) => (
@@ -516,15 +519,17 @@ function CourseMap({ catalog = false }: { catalog?: boolean }) {
         </div>
       )}
       {detail}
-      {url !== "#/quiz?id=exam" && (
+      {(list || url !== "#/quiz?id=exam") && (
         <a className="tile" href="#/quiz?id=exam">
           <I n="workspace_premium" />
           {t("Итоговый экзамен", "Final exam")} ·{" "}
-          {passed(d, "exam")
-            ? "✓"
-            : total * course.exam.reduce((a, b) => a + b, 0) +
-              " " +
-              t("вопроса", "questions")}
+          {d.draft.exam
+            ? questionPosition(d.draft.exam)
+            : passed(d, "exam")
+              ? "✓"
+              : total * course.exam.reduce((a, b) => a + b, 0) +
+                " " +
+                t("вопроса", "questions")}
           <I n="arrow_forward" />
         </a>
       )}
