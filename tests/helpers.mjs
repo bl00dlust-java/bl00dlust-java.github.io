@@ -18,7 +18,7 @@ export async function quiz(p, key, n = Infinity) {
     if (i < n)
       for (const id of q.correct)
         await p.locator('input[value="' + id + '"]').check();
-    await p.locator("#next").click();
+    await p.locator(i < n ? "#next" : "#skip-question").click();
   }
   await p.locator("#submit").click();
   await p.waitForURL("**/#/review?*");

@@ -901,6 +901,7 @@ export function Options({
 }
 export function Quiz({ name }: { name: string }) {
   const [confirm, setConfirm] = useState(false),
+    [reached, setReached] = useState(0),
     [owned, setOwned] = useState<boolean>(),
     [take, setTake] = useState(0);
   const a = data.draft[name];
@@ -964,12 +965,23 @@ export function Quiz({ name }: { name: string }) {
   if (!a || !owned)
     return <p role="status">{t("Открываем попытку…", "Opening attempt…")}</p>;
   const q = a.items[a.step],
-    gaps = a.items.flatMap((v, i) => (a.answers[v.id]?.length ? [] : [i]));
+    total = a.items.length,
+    answered = a.items.map((v) => Boolean(a.answers[v.id]?.length)),
+    gaps = answered.flatMap((done, i) => (done ? [] : [i])),
+    // The grid remembers gaps on backtracking without adding fields to the draft.
+    last = Math.max(reached, a.step, answered.lastIndexOf(true)),
+    skipped = new Set(gaps.filter((i) => i < last && i !== a.step));
   function move(i: number) {
+    setReached(last);
     a.step = i;
     save();
     setConfirm(false);
     requestAnimationFrame(() => document.getElementById("question")?.focus());
+  }
+  function advance() {
+    if (a.step + 1 < total) return move(a.step + 1);
+    setReached(total);
+    setConfirm(true);
   }
   const finish = () => {
     if (data.draft[name]?.id !== a.id) return;
@@ -982,64 +994,112 @@ export function Quiz({ name }: { name: string }) {
     go(href("review", a.id));
   };
   return (
-    <section className="read stack" id="question" tabIndex={-1}>
+    <section className="quiz stack">
       <h1>
         {name === "exam"
           ? t("Итоговый экзамен", "Final exam")
           : tr(find(name)!.title)}
       </h1>
-      <div className="line">
-        <b>
-          {t("Вопрос", "Question")} {a.step + 1} / {a.items.length}
-        </b>
-        <small>
-          {t("Зачёт от ", "Pass at ") +
-            Math.ceil(a.items.length * a.threshold) +
-            " / " +
-            a.items.length}
-        </small>
-      </div>
-      <progress
-        aria-label={t("Вопрос", "Question")}
-        value={a.step + 1}
-        max={a.items.length}
-      />
-      <Options
-        key={q.id}
-        q={q}
-        answers={a.answers[q.id] || []}
-        choose={(v) => change(() => (a.answers[q.id] = v))}
-      />
-      <div className="row">
-        <button disabled={!a.step} onClick={() => move(a.step - 1)}>
-          {t("Назад", "Back")}
-        </button>
-        <button
-          id="next"
-          className="primary"
-          onClick={() =>
-            a.step + 1 < a.items.length ? move(a.step + 1) : setConfirm(true)
-          }
+      <div className="quiz-layout">
+        <section
+          className="box stack"
+          id="question"
+          tabIndex={-1}
+          aria-labelledby="question-count"
         >
-          {a.step + 1 === a.items.length
-            ? t("Завершить", "Finish")
-            : a.answers[q.id]?.length
-              ? t("Дальше", "Next")
-              : t("Пропустить", "Skip")}
-        </button>
-      </div>
-      <details>
-        <summary>
-          {t("Без ответа", "Unanswered")} · {gaps.length}
-        </summary>
-        <div className="row">
-          {gaps.map((i) => (
-            <button key={i} onClick={() => move(i)}>
-              {i + 1}
+          <div className="stack slim">
+            <b id="question-count">
+              {t("Вопрос", "Question")} {a.step + 1} / {total}
+            </b>
+            <progress
+              aria-labelledby="question-count"
+              value={a.step + 1}
+              max={total}
+            />
+          </div>
+          <Options
+            key={q.id}
+            q={q}
+            answers={a.answers[q.id] || []}
+            choose={(v) => change(() => (a.answers[q.id] = v))}
+          />
+          <div className="quiz-actions actions">
+            <button disabled={!a.step} onClick={() => move(a.step - 1)}>
+              <I n="arrow_back" />
+              {t("Назад", "Back")}
             </button>
-          ))}
-        </div>
-      </details>
+            <button
+              id="skip-question"
+              className="plain"
+              disabled={answered[a.step]}
+              onClick={advance}
+            >
+              {t("Пропустить", "Skip")}
+            </button>
+            <button
+              id="next"
+              className="primary"
+              disabled={!answered[a.step]}
+              onClick={advance}
+            >
+              {a.step + 1 === total
+                ? t("Завершить", "Finish")
+                : t("Далее", "Next")}
+              <I n={a.step + 1 === total ? "check" : "arrow_forward"} />
+            </button>
+          </div>
+        </section>
+        <nav className="box stack quiz-map" aria-labelledby="quiz-map-title">
+          <h2 id="quiz-map-title">{t("Вопросы", "Questions")}</h2>
+          <div className="quiz-steps">
+            {a.items.map((item, i) => {
+              const current = i === a.step;
+              const status = answered[i]
+                ? t("Есть ответ", "Answered")
+                : skipped.has(i)
+                  ? t("Пропущен", "Skipped")
+                  : t("Без ответа", "Unanswered");
+              return (
+                <button
+                  key={item.id}
+                  className={
+                    current ? "primary" : skipped.has(i) ? "skipped" : ""
+                  }
+                  aria-current={current ? "step" : undefined}
+                  aria-label={
+                    t("Вопрос ", "Question ") + (i + 1) + ", " + status
+                  }
+                  onClick={() => move(i)}
+                >
+                  {i + 1}
+                  {answered[i] && <I n="check" />}
+                </button>
+              );
+            })}
+          </div>
+          <div className="stack slim quiz-key">
+            <small className="line">
+              <I n="check" />
+              {t("Отвечено", "Answered")}
+              <b>{total - gaps.length}</b>
+            </small>
+            <small className="line">
+              <span className="skipped" aria-hidden="true" />
+              {t("Пропущено", "Skipped")}
+              <b>{skipped.size}</b>
+            </small>
+          </div>
+          <div className="row quiz-pass">
+            <I n="trophy" />
+            <b>
+              {t("Зачёт от ", "Pass at ") +
+                Math.ceil(total * a.threshold) +
+                " / " +
+                total}
+            </b>
+          </div>
+        </nav>
+      </div>
       {confirm && (
         <Dialog
           title={t("Завершить попытку?", "Finish attempt?")}
